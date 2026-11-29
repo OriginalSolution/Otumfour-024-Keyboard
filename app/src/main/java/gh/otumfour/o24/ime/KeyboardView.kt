@@ -577,7 +577,9 @@ class KeyboardView @JvmOverloads constructor(
         val themeColors = colors
         val fillColor = KeyCap.ensure(themeColors?.keyFill ?: Color.BLACK, themeColors?.keyLabel ?: Color.WHITE)
         val ink = themeColors?.keyLabel ?: Color.WHITE
-        val bubble = PreviewBubble(context, text, ink)
+        val bubble = PreviewBubble(context, text, ink).apply {
+            contentDescription = if (KeyPreview.drawsLowLine(text)) "under" else text
+        }
         bubble.background = GradientDrawable().apply {
             cornerRadius = dp(12f)
             setColor(fillColor)
@@ -717,16 +719,17 @@ private class PreviewBubble(context: Context, private val label: String, private
     override fun onDraw(canvas: Canvas) {
         paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 34f, resources.displayMetrics)
         paint.color = ink
-        val descent = paint.fontMetrics.descent.coerceAtLeast(paint.textSize * 0.18f)
-        val baseline = KeyPreview.baselineY(height.toFloat(), descent)
-        val cx = width / 2f
-        if (label == "_") {
-            canvas.save()
-            canvas.scale(KeyPreview.underscoreScaleX(), 1f, cx, baseline)
-            canvas.drawText(label, cx, baseline, paint)
-            canvas.restore()
-        } else {
-            canvas.drawText(label, cx, baseline, paint)
+        if (KeyPreview.drawsLowLine(label)) {
+            val stroke = (height * 0.07f).coerceAtLeast(4f)
+            val lineWidth = width * 0.62f
+            val bottom = height - height * 0.16f
+            val top = bottom - stroke
+            val left = (width - lineWidth) / 2f
+            paint.style = Paint.Style.FILL
+            canvas.drawRoundRect(left, top, left + lineWidth, bottom, stroke / 2f, stroke / 2f, paint)
+            return
         }
+        val baseline = height / 2f - (paint.ascent() + paint.descent()) / 2f
+        canvas.drawText(label, width / 2f, baseline, paint)
     }
 }

@@ -54,6 +54,8 @@ class MainActivity : AppCompatActivity() {
     private var section = 0
     private val navRows = ArrayList<TextView>()
     private var homeScroll: ScrollView? = null
+    private val insetColumns = ArrayList<LinearLayout>()
+    private var themeCarousel: ThemeCarouselView? = null
     private var chromeFooter: View? = null
     private var developerBox: View? = null
     private var detail: FrameLayout? = null
@@ -215,7 +217,7 @@ class MainActivity : AppCompatActivity() {
         footer.addView(row)
         root.addView(footer)
         chromeFooter = footer
-        footer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyHomeInset() }
+        footer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyFooterInset() }
         pager = pages
         pages.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -515,6 +517,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun themePage(): View = fillPage(ThemeCarouselView(this).apply {
+        themeCarousel = this
         onReadHistory = { showThemeHistory(it) }
         val requested = intent.getIntExtra(EXTRA_THEME, -1)
         if (requested >= 0) post { showTheme(requested) }
@@ -523,12 +526,8 @@ class MainActivity : AppCompatActivity() {
     private fun languagesPage(): View = scrollPage {
         addView(sectionLabel(this@MainActivity, getString(R.string.default_language)))
         addView(mutedText(this@MainActivity, getString(R.string.default_language_help)))
-        val chips = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
-        val chipScroll = HorizontalScrollView(this@MainActivity).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(chips)
-        }
-        addView(chipScroll)
+        val chips = ChipFlow(this@MainActivity)
+        addView(chips)
         fun refreshChips() {
             chips.removeAllViews()
             val settings = store.get()
@@ -727,7 +726,7 @@ class MainActivity : AppCompatActivity() {
         selected: String,
         onPick: (String) -> Unit,
     ): View {
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val row = ChipFlow(this)
         fun paint(chip: TextView, on: Boolean) {
             chip.setTextColor(if (on) o24Color(O24Color.INK) else o24Color(O24Color.GOLD))
             chip.background = GradientDrawable().apply {
@@ -765,11 +764,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = 16f
             })
             addView(mutedText(this@MainActivity, help))
-            addView(HorizontalScrollView(this@MainActivity).apply {
-                isHorizontalScrollBarEnabled = false
-                addView(row)
-                setPadding(0, dp(8), 0, 0)
-            })
+            addView(row.apply { setPadding(0, dp(8), 0, 0) })
         }
         marginBelow(card, 8)
         return card
@@ -931,30 +926,31 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.developer_on), Toast.LENGTH_SHORT).show()
     }
 
-    private fun applyHomeInset() {
-        val footer = chromeFooter ?: return
-        val scroll = homeScroll ?: return
-        val inset = footer.height
-        if (inset <= 0 || scroll.paddingBottom == inset) return
-        scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, inset)
-        scroll.clipToPadding = true
+    private fun applyFooterInset() {
+        val inset = chromeFooter?.height ?: return
+        if (inset <= 0) return
+        for (column in insetColumns) {
+            if (column.paddingBottom != inset) {
+                column.setPadding(column.paddingLeft, column.paddingTop, column.paddingRight, inset)
+            }
+        }
+        themeCarousel?.setBottomInset(inset)
     }
 
     private fun scrollPage(insetForFooter: Boolean = false, block: LinearLayout.() -> Unit): View {
         val frame = PatternFrame(this)
         val scroll = ScrollView(this).apply {
             isFillViewport = true
-            clipToPadding = true
+            clipToPadding = false
         }
-        if (insetForFooter) {
-            homeScroll = scroll
-            scroll.post { applyHomeInset() }
-        }
+        if (insetForFooter) homeScroll = scroll
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(24))
             block()
         }
+        insetColumns.add(column)
+        column.post { applyFooterInset() }
         val center = CenterFrame(this)
         center.addView(column, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
         scroll.addView(center, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

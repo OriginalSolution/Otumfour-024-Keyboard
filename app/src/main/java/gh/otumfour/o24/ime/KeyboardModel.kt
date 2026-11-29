@@ -61,6 +61,9 @@ object KeyPreview {
 
     /** "_" is a short mark in the system face, so the bubble draws it a little wider. */
     fun underscoreScaleX(): Float = 1.45f
+
+    /** The font's underscore looks like a hyphen, so the bubble paints its own low line. */
+    fun drawsLowLine(text: String): Boolean = text == "_"
 }
 
 object KeyboardModel {

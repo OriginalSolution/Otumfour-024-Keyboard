@@ -119,6 +119,7 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
             // The step title stays above this scroller. Inset the viewport so a scrolled
             // card's first lines are not sliced against that bar.
             setPadding(0, dp(24), 0, dp(8))
+            clipToPadding = false
             addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
@@ -161,6 +162,13 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
             parent.requestDisallowInterceptTouchEvent(disallow)
             parent = parent.parent
         }
+    }
+
+    fun setBottomInset(px: Int) {
+        val scroll = getChildAt(0) as? android.view.ViewGroup ?: return
+        if (scroll.paddingBottom == px) return
+        scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, px)
+        scroll.clipToPadding = false
     }
 
     fun refresh() = bind(pager.currentItem)
