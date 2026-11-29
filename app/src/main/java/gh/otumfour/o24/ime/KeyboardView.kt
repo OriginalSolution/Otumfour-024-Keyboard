@@ -161,7 +161,7 @@ class KeyboardView @JvmOverloads constructor(
         handler.removeCallbacks(repeatRunnable)
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         if (choices.size == 1) {
-            showPreview(item, choices[0])
+            showPreview(item, key.previewText(longPress = true))
             onExtra(choices[0])
         } else {
             showChoices(item, choices)
@@ -574,11 +574,18 @@ class KeyboardView @JvmOverloads constructor(
     private fun showPreview(item: Placed, text: String) {
         if (!previewEnabled || text.isEmpty() || text.length > 3) return
         if (item.key.role == KeySpec.Role.SPACE || item.key.action == KeyAction.ENTER) return
+        if (previewText != null && previewText?.text?.toString() != text) {
+            runCatching { previewWindow?.dismiss() }
+            previewWindow = null
+            previewText = null
+        }
         val shown = previewText ?: TextView(context).also { view ->
             view.gravity = Gravity.CENTER
+            view.includeFontPadding = true
             view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
-            view.typeface = Typeface.create(outfit ?: Typeface.DEFAULT_BOLD, Typeface.BOLD)
-            view.setPadding(dp(10f).toInt(), dp(6f).toInt(), dp(10f).toInt(), dp(8f).toInt())
+            // The keyboard face draws "_" below the clip of this bubble, so the preview uses a face that keeps it visible.
+            view.typeface = Typeface.DEFAULT_BOLD
+            view.setPadding(dp(12f).toInt(), dp(8f).toInt(), dp(12f).toInt(), dp(14f).toInt())
             previewText = view
         }
         val themeColors = colors
@@ -589,7 +596,7 @@ class KeyboardView @JvmOverloads constructor(
             cornerRadius = dp(12f)
             setColor(fillColor)
         }
-        val window = previewWindow ?: PopupWindow(shown, dp(64f).toInt(), dp(72f).toInt(), false).also { popup ->
+        val window = previewWindow ?: PopupWindow(shown, dp(72f).toInt(), dp(84f).toInt(), false).also { popup ->
             popup.isTouchable = false
             popup.isClippingEnabled = false
             popup.elevation = dp(8f)

@@ -34,8 +34,16 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
 
     init {
         orientation = VERTICAL
+        clipChildren = true
+        clipToPadding = true
         setBackgroundColor(Color.TRANSPARENT)
-        addView(kenteRule(context))
+        val band = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setBackgroundColor(o24Color(O24Color.BG))
+            addView(kenteRule(context))
+            setPadding(0, 0, 0, dp(12))
+        }
+        addView(band, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         name.setTextColor(Color.parseColor("#F3D37A"))
         name.textSize = 22f
         name.typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
@@ -48,7 +56,7 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
         pager.adapter = CardAdapter()
         pager.offscreenPageLimit = 2
         pager.clipToPadding = false
-        pager.clipChildren = false
+        pager.clipChildren = true
         pager.isNestedScrollingEnabled = false
         pager.setPadding(pad, dp(4), pad, dp(4))
         pager.setPageTransformer { page, position ->
@@ -113,6 +121,8 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
         addView(NestedScrollView(context).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = true
+            clipToPadding = true
+            clipChildren = true
             addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
 

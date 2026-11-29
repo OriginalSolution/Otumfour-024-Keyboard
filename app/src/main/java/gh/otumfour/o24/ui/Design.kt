@@ -66,6 +66,8 @@ class CenterFrame(context: Context) : FrameLayout(context) {
             val childHeightSpec = when {
                 child.layoutParams.height == ViewGroup.LayoutParams.MATCH_PARENT && heightMode != MeasureSpec.UNSPECIFIED ->
                     MeasureSpec.makeMeasureSpec(heightSize, MeasureSpec.EXACTLY)
+                child.layoutParams.height == ViewGroup.LayoutParams.WRAP_CONTENT ->
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
                 heightMode == MeasureSpec.EXACTLY ->
                     MeasureSpec.makeMeasureSpec(heightSize, MeasureSpec.AT_MOST)
                 else -> heightMeasureSpec
