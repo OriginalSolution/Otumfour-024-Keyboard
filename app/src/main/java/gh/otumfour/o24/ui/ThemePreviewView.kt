@@ -114,6 +114,18 @@ class ThemePreviewView @JvmOverloads constructor(
                     label.textSize = size
                 }
                 val baseline = keyRect.centerY() - (label.descent() + label.ascent()) / 2f
+                if (key.role == KeySpec.Role.SPACE) {
+                    gh.otumfour.o24.theme.SpaceStool.drawBeside(
+                        canvas,
+                        context,
+                        keyRect.centerX(),
+                        keyRect.centerY(),
+                        label.measureText(key.label),
+                        label.textSize * 0.72f,
+                        keyRect,
+                        dp(1.6f),
+                    )
+                }
                 canvas.drawText(key.label, keyRect.centerX(), baseline, label)
                 x += w + gap
             }

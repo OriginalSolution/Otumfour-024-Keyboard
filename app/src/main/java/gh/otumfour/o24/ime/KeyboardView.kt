@@ -34,6 +34,7 @@ import gh.otumfour.o24.theme.BackgroundStrength
 import gh.otumfour.o24.theme.GoldenStool
 import gh.otumfour.o24.theme.KeyCap
 import gh.otumfour.o24.theme.PhotoBackdrop
+import gh.otumfour.o24.theme.SpaceStool
 import gh.otumfour.o24.theme.ThemeArt
 import gh.otumfour.o24.theme.ThemeColors
 import gh.otumfour.o24.theme.ThemeId
@@ -247,10 +248,18 @@ class KeyboardView @JvmOverloads constructor(
                 label.textSize = min(wanted, rect.height() * 0.72f)
             }
             val baseline = rect.centerY() - (label.descent() + label.ascent()) / 2f
-            if (themeColors.modern && key.role == KeySpec.Role.SPACE) {
+            if (key.role == KeySpec.Role.SPACE) {
                 val textWidth = label.measureText(key.label)
-                drawKenteCap(canvas, rect.centerX() - textWidth / 2f - dp(16f), rect.centerY())
-                drawKenteCap(canvas, rect.centerX() + textWidth / 2f + dp(16f), rect.centerY())
+                SpaceStool.drawBeside(
+                    canvas,
+                    context,
+                    rect.centerX(),
+                    rect.centerY(),
+                    textWidth,
+                    label.textSize * 0.72f,
+                    rect,
+                    dp(5f),
+                )
             }
             if (key.icon != null) drawKeyIcon(canvas, rect, key.icon, fg)
             else canvas.drawText(key.label, rect.centerX(), baseline, label)
@@ -526,17 +535,6 @@ class KeyboardView @JvmOverloads constructor(
 
     private fun tick() {
         if (hapticEnabled) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-    }
-
-    private fun drawKenteCap(canvas: Canvas, cx: Float, cy: Float) {
-        val strip = dp(3.2f)
-        val height = dp(14f)
-        val colors = intArrayOf(Color.parseColor("#E11D2E"), Color.parseColor("#F0C94A"), Color.parseColor("#3DDC97"))
-        colors.forEachIndexed { index, color ->
-            fill.color = color
-            val left = cx - strip * 1.5f + index * strip
-            canvas.drawRoundRect(left, cy - height / 2f, left + strip - dp(0.6f), cy + height / 2f, dp(1f), dp(1f), fill)
-        }
     }
 
     private fun drawTrail(canvas: Canvas) {
