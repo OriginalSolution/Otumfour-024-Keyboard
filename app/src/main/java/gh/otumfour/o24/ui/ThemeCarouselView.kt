@@ -37,13 +37,6 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
         clipChildren = true
         clipToPadding = true
         setBackgroundColor(Color.TRANSPARENT)
-        val band = LinearLayout(context).apply {
-            orientation = VERTICAL
-            setBackgroundColor(o24Color(O24Color.BG))
-            addView(kenteRule(context))
-            setPadding(0, 0, 0, dp(12))
-        }
-        addView(band, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         name.setTextColor(Color.parseColor("#F3D37A"))
         name.textSize = 22f
         name.typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
@@ -51,6 +44,7 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
         name.setPadding(dp(16), dp(10), dp(16), dp(4))
 
         val content = LinearLayout(context).apply { orientation = VERTICAL }
+        content.addView(kenteRule(context))
         content.addView(name, matchWrap())
         val pad = dp(18)
         pager.adapter = CardAdapter()
@@ -95,7 +89,7 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
         history.setTextColor(Color.parseColor("#F6F1E4"))
         history.textSize = 15f
         history.setLineSpacing(dp(2).toFloat(), 1.15f)
-        val historyCard = o24Card(context) {
+        val historyCard = o24Card(context, rule = false) {
             addView(history)
             val read = textButton(context.getString(R.string.learn_more))
             read.setOnClickListener { onReadHistory(current()) }
@@ -124,7 +118,7 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
             clipToPadding = true
             clipChildren = true
             addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) = bind(position)
