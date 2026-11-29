@@ -77,7 +77,7 @@ class BoardController(
         column.addView(queryView, match())
         recents = row()
         column.addView(scroll(recents).apply { visibility = View.GONE }, match())
-        toolbar = row()
+        toolbar = SpreadRow(context)
         column.addView(fullStrip(toolbar), match())
         panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -104,34 +104,6 @@ class BoardController(
         }, gap())
         order.forEach { item ->
             toolbar.addView(iconButton(item.label) { onToolbar(item) }, gap())
-        }
-        spreadToolbar()
-    }
-
-    /** Extra space on a wide screen is shared between chips. A crowded row stays scrollable. */
-    private fun spreadToolbar() {
-        toolbar.post {
-            val host = toolbar.parent as? View ?: return@post
-            val viewport = host.width - host.paddingLeft - host.paddingRight
-            if (viewport <= 0 || toolbar.childCount == 0) return@post
-            var content = 0
-            val baseGap = dp(6)
-            for (i in 0 until toolbar.childCount) {
-                content += toolbar.getChildAt(i).measuredWidth + baseGap
-            }
-            val extra = ToolbarSpread.extraPerChip(viewport, content, toolbar.childCount)
-            var changed = false
-            for (i in 0 until toolbar.childCount) {
-                val lp = toolbar.getChildAt(i).layoutParams as LinearLayout.LayoutParams
-                val start = extra / 2
-                val end = dp(6) + extra - start
-                if (lp.marginStart != start || lp.marginEnd != end) {
-                    lp.marginStart = start
-                    lp.marginEnd = end
-                    changed = true
-                }
-            }
-            if (changed) toolbar.requestLayout()
         }
     }
 
@@ -535,6 +507,7 @@ class BoardController(
         textSize = 12f
         minWidth = 0
         minimumWidth = 0
+        minEms = 0
         minHeight = 0
         minimumHeight = 0
         setPadding(dp(10), dp(6), dp(10), dp(6))
@@ -570,16 +543,21 @@ class BoardController(
 
     private fun scrollWrap(child: View) = horizontalStrip(child)
 
-    /** Toolbar background fills the keyboard. Chips scroll when they overflow and spread when they do not. */
+    /**
+     * The strip itself is the full keyboard width and paints the toolbar colour.
+     * Its child stays wrap-content so a long row can scroll; [SpreadRow] spaces a short row.
+     */
     private fun fullStrip(child: View) = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         isFillViewport = true
         isHorizontalFadingEdgeEnabled = true
         setFadingEdgeLength(dp(16))
+        clipToPadding = false
+        setBackgroundColor(bridge.colors().toolbarBg)
         addView(
             child,
             FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
             ),
         )
@@ -601,6 +579,45 @@ class BoardController(
     }
 
     private fun match() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+
+/**
+ * A chip row that spreads across a wide keyboard and stays left-packed (and scrollable)
+ * when the chips are wider than the screen.
+ */
+class SpreadRow(context: Context) : LinearLayout(context) {
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        val inner = width - paddingLeft - paddingRight
+        var content = 0
+        var visible = 0
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child.visibility == GONE) continue
+            val lp = child.layoutParams as MarginLayoutParams
+            content += child.measuredWidth + lp.leftMargin + lp.rightMargin
+            visible++
+        }
+        if (visible > 1 && content < inner) {
+            val gap = (inner - content) / (visible - 1)
+            var x = paddingLeft
+            for (i in 0 until childCount) {
+                val child = getChildAt(i)
+                if (child.visibility == GONE) continue
+                val lp = child.layoutParams as MarginLayoutParams
+                val childTop = paddingTop + lp.topMargin + ((height - paddingTop - paddingBottom - child.measuredHeight) / 2).coerceAtLeast(0)
+                x += lp.leftMargin
+                child.layout(x, childTop, x + child.measuredWidth, childTop + child.measuredHeight)
+                x += child.measuredWidth + lp.rightMargin + gap
+            }
+        } else {
+            super.onLayout(changed, left, top, right, bottom)
+        }
+    }
+}
     private fun gap() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) }
     private fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
 }

@@ -41,6 +41,9 @@ class UnderscoreKeyTest {
         assertTrue(baseline > 78f)
         assertTrue(baseline < 92f)
         assertTrue(KeyPreview.underscoreScaleX() > 1.2f)
+        assertTrue(KeyPreview.drawsLowLine("_"))
+        assertTrue(!KeyPreview.drawsLowLine("-"))
+        assertTrue(!KeyPreview.drawsLowLine("."))
     }
 
     @Test
