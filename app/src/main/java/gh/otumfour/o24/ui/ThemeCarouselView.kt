@@ -37,14 +37,13 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
         clipChildren = true
         clipToPadding = true
         setBackgroundColor(Color.TRANSPARENT)
-        name.setTextColor(Color.parseColor("#F3D37A"))
+        name.setTextColor(o24Color(O24Color.GOLD))
         name.textSize = 22f
         name.typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
         name.gravity = Gravity.CENTER
         name.setPadding(dp(16), dp(10), dp(16), dp(4))
 
         val content = LinearLayout(context).apply { orientation = VERTICAL }
-        content.addView(kenteRule(context))
         content.addView(name, matchWrap())
         val pad = dp(18)
         pager.adapter = CardAdapter()

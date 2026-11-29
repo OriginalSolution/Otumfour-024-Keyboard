@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="royal_bg">#0C0A07</color>
-    <color name="gold">#D4AF37</color>
+    <color name="royal_bg">#050403</color>
+    <color name="gold">#E8C46A</color>
     <color name="gold_bright">#F3D37A</color>
     <color name="ink">#F6F1E4</color>
     <color name="kente_gold">#F2C200</color>

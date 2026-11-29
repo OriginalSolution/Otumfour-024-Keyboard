@@ -12,7 +12,7 @@ fun slideBackButton(context: Context, onClick: () -> Unit): Button = Button(cont
     text = "‹"
     textSize = 28f
     isAllCaps = false
-    setTextColor(Color.parseColor("#E8B52D"))
+    setTextColor(Color.parseColor("#E8C46A"))
     background = null
     setOnClickListener { onClick() }
     layoutParams = LinearLayout.LayoutParams(
@@ -29,7 +29,7 @@ fun goldPill(context: Context, label: String, onClick: () -> Unit): Button = But
     backgroundTintList = null
     background = GradientDrawable().apply {
         cornerRadius = 28f * resources.displayMetrics.density
-        setColor(Color.parseColor("#E8B52D"))
+        setColor(Color.parseColor("#E8C46A"))
     }
     setOnClickListener { onClick() }
 }
@@ -38,12 +38,12 @@ fun outlinePill(context: Context, label: String, onClick: () -> Unit): Button = 
     text = label
     isAllCaps = false
     textSize = 16f
-    setTextColor(Color.parseColor("#E8B52D"))
+    setTextColor(Color.parseColor("#E8C46A"))
     backgroundTintList = null
     background = GradientDrawable().apply {
         cornerRadius = 28f * resources.displayMetrics.density
         setColor(Color.TRANSPARENT)
-        setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#E8B52D"))
+        setStroke((1.5f * resources.displayMetrics.density).toInt(), Color.parseColor("#E8C46A"))
     }
     setOnClickListener { onClick() }
 }

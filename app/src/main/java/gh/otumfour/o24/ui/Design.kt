@@ -16,15 +16,16 @@ import gh.otumfour.o24.R
 import kotlin.math.min
 
 object O24Color {
-    const val INK = "#12151C"
-    const val BG = "#07080C"
-    const val CARD = "#12151C"
-    const val GOLD = "#F0C94A"
-    const val GOLD_SOFT = "#FFB703"
-    const val CREAM = "#F4F6FB"
-    const val MUTED = "#949BAB"
+    const val INK = "#1A1408"
+    const val BG = "#050403"
+    const val CARD = "#14120E"
+    const val GOLD = "#E8C46A"
+    const val GOLD_SOFT = "#E8C46A"
+    const val CREAM = "#F6F1E4"
+    const val MUTED = "#B7AB96"
     const val GREEN = "#3DDC97"
     const val RED = "#E11D2E"
+    const val HAIRLINE = "#47E8C46A"
 }
 
 fun o24Color(hex: String): Int = Color.parseColor(hex)
@@ -40,15 +41,11 @@ fun Context.widthClass(): WidthClass {
     }
 }
 
-/** Full-bleed kente, dimmed, with content centred to the size-class max width. */
+/** Near-black field with a soft gold glow, the same calm ground as the splash. */
 class PatternFrame(context: Context) : FrameLayout(context) {
     init {
         setBackgroundColor(o24Color(O24Color.BG))
-        addView(KenteBackdrop(context), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(View(context).apply { setBackgroundColor(Color.parseColor("#D0070605")) }, LayoutParams(
-            LayoutParams.MATCH_PARENT,
-            LayoutParams.MATCH_PARENT,
-        ))
+        addView(SplashField(context), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 }
 
@@ -107,37 +104,36 @@ fun kenteRule(context: Context): View {
     return row
 }
 
-fun o24Card(context: Context, rule: Boolean = true, block: LinearLayout.() -> Unit): LinearLayout {
+fun o24Card(context: Context, rule: Boolean = false, block: LinearLayout.() -> Unit): LinearLayout {
     val density = context.resources.displayMetrics.density
-    val card = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply {
-            cornerRadius = 16f * density
-            setColor(o24Color(O24Color.CARD))
-            setStroke((1.2f * density).toInt().coerceAtLeast(1), o24Color(O24Color.GOLD))
-        }
-        val pad = (14 * density).toInt()
-        setPadding(pad, pad, pad, pad)
-        block()
-    }
     return LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         background = GradientDrawable().apply {
-            cornerRadius = 18f * density
+            cornerRadius = 20f * density
             setColor(o24Color(O24Color.CARD))
+            setStroke((1f * density).toInt().coerceAtLeast(1), Color.parseColor(O24Color.HAIRLINE))
         }
-        clipToOutline = true
-        if (rule) addView(kenteRule(context))
-        addView(card)
+        val pad = (18 * density).toInt()
+        setPadding(pad, pad, pad, pad)
+        if (rule) addView(goldHairline(context))
+        block()
+    }
+}
+
+/** One thin gold line, used under a header rather than on every card. */
+fun goldHairline(context: Context): View {
+    val density = context.resources.displayMetrics.density
+    return View(context).apply {
+        setBackgroundColor(o24Color(O24Color.GOLD))
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (1.5f * density).toInt().coerceAtLeast(1))
     }
 }
 
 fun sectionLabel(context: Context, text: String): TextView = TextView(context).apply {
     this.text = text
-    setTextColor(o24Color(O24Color.GOLD_SOFT))
-    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-    letterSpacing = 0.06f
+    setTextColor(o24Color(O24Color.GOLD))
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+    typeface = Typeface.create("serif", Typeface.BOLD)
     val density = resources.displayMetrics.density
     setPadding(0, (12 * density).toInt(), 0, (6 * density).toInt())
 }
