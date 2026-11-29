@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otumfour privacy policy</title>
+  <meta name="description" content="Privacy policy for the Otumfour Android keyboard, published by Medit USA LTD.">
+  <link rel="icon" href="icon.png">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #07080C;
+      color: #F4F6FB;
+      font: 18px/1.55 Georgia, "Times New Roman", serif;
+    }
+    header, main, footer { max-width: 42rem; margin: 0 auto; padding: 1.25rem; }
+    .rule { height: 8px; display: flex; }
+    .rule span { flex: 1; }
+    h1 { color: #F0C94A; font-size: 2.1rem; margin-bottom: 0.2rem; }
+    h2 { color: #FFB703; font-size: 1.35rem; margin-top: 2rem; }
+    a { color: #F0C94A; }
+    code { font-family: ui-monospace, monospace; font-size: 0.9em; }
+    footer { color: #949BAB; }
+  </style>
+</head>
+<body>
+  <div class="rule" aria-hidden="true">
+    <span style="background:#F0C94A"></span>
+    <span style="background:#111111"></span>
+    <span style="background:#3DDC97"></span>
+    <span style="background:#E11D2E"></span>
+    <span style="background:#F0C94A"></span>
+  </div>
+  <header>
+    <p><a href="index.html">Otumfour</a></p>
+    <h1>Privacy policy</h1>
+    <p>Effective 29 November 2026. Publisher: Medit USA LTD. This policy describes the Otumfour Android keyboard, package <code>gh.otumfour.o24</code>.</p>
+  </header>
+  <main>
+    <p>Otumfour is a keyboard. Keystrokes are not collected and are not sent to us, except text you choose to send to Rewrite or Translate, and the search words you type for GIFs. We do not sell personal information. The app has no ads and no account.</p>
+
+    <h2>What stays on the phone</h2>
+    <p>Letters you type, suggestions, autocorrect, and swipe results are handled on the device. The dictionaries ship inside the app. Words you accept are saved in files on the phone (Learned words) and are not uploaded.</p>
+    <p>Clipboard snippets you copy with Otumfour’s clipboard tool stay in the app’s private storage on the phone, up to 30 snippets. Theme, language, and typing settings stay on the phone. Stickers are drawn on the phone and are not uploaded.</p>
+    <p>If the app crashes, a short report (app version and the error trace) is saved on the phone. It is sent only if you tap Share crash report and then pick an app to send it with. Otumfour has no analytics service and does not send crash reports by itself.</p>
+    <p>Android backup is allowed. If you use Android backup, Google may copy the app’s on-device files under Google’s own backup rules. Otumfour does not run a separate cloud account for that data.</p>
+
+    <h2>Rewrite and Translate</h2>
+    <p>These stay off until you turn AI on in settings. They also stay off in password fields and number fields. Nothing is sent when you type. A request is sent only after you tap AI and then a style (Improve, Formal, Casual, Shorter, or Fix spelling), or Translate and then a language.</p>
+    <p>The text sent is the text you selected, or the current line if nothing is selected, and only if it is 2,000 characters or fewer. The style name or the target language name goes with it. The request uses HTTPS to Otumfour’s server, a Supabase edge function named <code>o24-ai</code> on <code>ffqchvmcdstxmjsimgdt.supabase.co</code>. That function forwards the text to OpenAI and returns the reply. The OpenAI key stays on the server. The app sends a public Supabase anon key so the function can be called. That key is not your identity.</p>
+    <p>Otumfour does not keep a copy of that text after the reply comes back. We do not use it for advertising and we do not sell it. The server’s job is to produce the reply. To ask about anything still held for a request, email <a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a>.</p>
+    <p>If you open the hidden developer card (seven taps on the version in About) and fill in an endpoint, a model, and a key, Rewrite and Translate go to that endpoint instead, with the key you typed. That provider then receives the text. Leave those fields empty to keep using Otumfour’s server.</p>
+
+    <h2>GIFs</h2>
+    <p>When the keyboard opens, Otumfour may send one empty search to the <code>o24-gif</code> function on the same Supabase project, only to see whether GIF search is available. That check does not include what you have typed. If GIF search is unavailable, the GIF control stays hidden.</p>
+    <p>If you search for a GIF, the words you type in that search are sent over HTTPS to <code>o24-gif</code>, which asks Tenor for results. The Tenor key stays on the server. Choosing a GIF downloads that image over HTTPS from the address returned for it, so it can be inserted into the message. You do not have to use GIFs.</p>
+
+    <h2>Microphone</h2>
+    <p>Otumfour does not declare a microphone permission and does not record audio itself. Mic opens the phone’s speech recogniser. That recogniser, not Otumfour, handles the audio under its own policy. The words it returns are stored briefly on the phone, inserted into the text field, and then deleted from Otumfour.</p>
+
+    <h2>Other sharing you start</h2>
+    <p>Share in the keyboard menu opens the Android share sheet with the selected text, or recent text before the cursor if nothing is selected. It goes to the app you pick. Otumfour does not receive a copy.</p>
+
+    <h2>Permissions</h2>
+    <ul>
+      <li>Internet: Rewrite, Translate, the GIF check, GIF search, and downloading a chosen GIF.</li>
+      <li>Vibration: key tap feedback, if you leave it on.</li>
+    </ul>
+    <p>There is no advertising ID, no login, and no ads.</p>
+
+    <h2>Children</h2>
+    <p>Otumfour is not directed at children under 13. We do not knowingly collect personal information from children. If you believe a child sent text through Rewrite, Translate, or GIF search, email us and we will help delete what we can still reach.</p>
+
+    <h2>Security and retention</h2>
+    <p>Requests to Otumfour’s server use HTTPS. On the phone, settings, learned words, clipboard snippets, and the crash file stay in the app’s private storage. You can remove learned words in the app, and you can clear the app’s storage in Android settings. We do not keep an archive of keystrokes.</p>
+
+    <h2>Contact</h2>
+    <p>Medit USA LTD<br>
+    <a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a></p>
+    <p>Use that address for privacy questions and deletion requests. This policy may be updated on this page. The date at the top is the effective date.</p>
+  </main>
+  <footer>
+    <p><a href="index.html">Otumfour</a> · 024 · Medit USA LTD</p>
+  </footer>
+</body>
+</html>

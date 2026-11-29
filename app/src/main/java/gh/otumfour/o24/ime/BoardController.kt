@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -510,14 +511,23 @@ class BoardController(
         setPadding(0, dp(4), 0, dp(4))
     }
 
-    private fun scroll(child: View) = HorizontalScrollView(context).apply {
-        isHorizontalScrollBarEnabled = false
-        addView(child)
-    }
+    private fun scroll(child: View) = horizontalStrip(child)
 
-    private fun scrollWrap(child: View) = HorizontalScrollView(context).apply {
+    private fun scrollWrap(child: View) = horizontalStrip(child)
+
+    /** The chip row is as wide as its labels, and the strip scrolls when the screen is narrower. */
+    private fun horizontalStrip(child: View) = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
-        addView(child)
+        isFillViewport = false
+        isHorizontalFadingEdgeEnabled = true
+        setFadingEdgeLength(dp(16))
+        addView(
+            child,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+            ),
+        )
     }
 
     private fun match() = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)

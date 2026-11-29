@@ -170,15 +170,21 @@ class MainActivity : AppCompatActivity() {
         val pages = ViewPager2(this)
         pages.adapter = PageAdapter()
         pages.offscreenPageLimit = 1
+        pages.clipChildren = true
+        pages.clipToPadding = true
         pages.setBackgroundColor(o24Color(O24Color.BG))
         root.addView(pages, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val footer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(o24Color(O24Color.BG))
+        }
         swipeHint = mutedText(this, getString(R.string.swipe_hint)).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(4), dp(16), 0)
+            setPadding(dp(16), dp(8), dp(16), dp(2))
         }
-        root.addView(swipeHint)
+        footer.addView(swipeHint)
         dots = PageDotsView(this).apply { count = PAGE_COUNT }
-        root.addView(dots)
+        footer.addView(dots)
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             val pad = dp(16)
@@ -192,7 +198,8 @@ class MainActivity : AppCompatActivity() {
             it.contentDescription = getString(R.string.slide_next)
             row.addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
-        root.addView(row)
+        footer.addView(row)
+        root.addView(footer)
         pager = pages
         pages.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -201,7 +208,11 @@ class MainActivity : AppCompatActivity() {
             }
         })
         pages.post {
-            (pages.getChildAt(0) as? RecyclerView)?.setBackgroundColor(o24Color(O24Color.BG))
+            (pages.getChildAt(0) as? RecyclerView)?.apply {
+                setBackgroundColor(o24Color(O24Color.BG))
+                clipChildren = true
+                clipToPadding = true
+            }
             pages.setCurrentItem(page, false)
             bindChrome(page)
         }
@@ -404,7 +415,8 @@ class MainActivity : AppCompatActivity() {
             Triple(R.string.settings_learned, R.string.home_learned_blurb, 5),
             Triple(R.string.settings_about, R.string.home_about_blurb, 6),
         )
-        cards.chunked(2).forEach { pair ->
+        val columns = HomeLayout.cardColumns(resources.configuration.screenWidthDp)
+        cards.chunked(columns).forEach { pair ->
             val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
             pair.forEach { (title, blurb, index) ->
                 row.addView(homeCard(getString(title), getString(blurb)) { openSection(index) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -413,7 +425,11 @@ class MainActivity : AppCompatActivity() {
                     topMargin = dp(8)
                 })
             }
-            if (pair.size == 1) row.addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 0, 1f))
+            if (pair.size < columns) {
+                repeat(columns - pair.size) {
+                    row.addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 0, 1f))
+                }
+            }
             addView(row)
         }
         addView(outlinePill(this@MainActivity, getString(R.string.run_setup_again)) { runSetupAgain() }.apply {
@@ -906,6 +922,8 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
+            frame.clipChildren = true
+            frame.clipToPadding = true
             return Holder(frame)
         }
         override fun onBindViewHolder(holder: Holder, position: Int) {

@@ -37,6 +37,13 @@ data class KeySpec(
     enum class Role { LETTER, ACTION, ACCENT, SPACE }
 
     fun choices(): List<String> = extras.ifEmpty { listOfNotNull(alternate) }
+
+    /** What the preview bubble should show. A long-press shows the character it will type. */
+    fun previewText(longPress: Boolean): String {
+        if (!longPress) return label
+        val produced = choices().singleOrNull()
+        return if (produced != null && produced != "lang") produced else label
+    }
 }
 
 object KeyboardModel {
