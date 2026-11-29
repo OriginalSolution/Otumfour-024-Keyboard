@@ -51,10 +51,16 @@ object KeyPreview {
     }
 
     /**
-     * Baseline, as a fraction of the bubble height. "_" hangs under the baseline, so this
-     * keeps that stroke inside the bubble and below the line where a hyphen sits.
+     * Baseline from the top of the bubble. The line sits low, with the underscore hanging
+     * under it, instead of in the middle of the bubble.
      */
-    fun baselineFraction(): Float = 0.72f
+    fun baselineY(heightPx: Float, descentPx: Float): Float {
+        val fromBottom = heightPx - heightPx * 0.12f - descentPx
+        return fromBottom.coerceAtLeast(heightPx * 0.78f).coerceAtMost(heightPx - descentPx - 1f)
+    }
+
+    /** "_" is a short mark in the system face, so the bubble draws it a little wider. */
+    fun underscoreScaleX(): Float = 1.45f
 }
 
 object KeyboardModel {

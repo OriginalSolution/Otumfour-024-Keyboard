@@ -543,7 +543,9 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
                 stylePill(child, colors.actionFill, colors.actionLabel, glow = false)
             }
         }
-        parent.setBackgroundColor(if (colors.photoAsset != null) Color.TRANSPARENT else colors.toolbarBg)
+        val bar = if (colors.photoAsset != null) Color.TRANSPARENT else colors.toolbarBg
+        parent.setBackgroundColor(bar)
+        (parent.parent as? View)?.setBackgroundColor(bar)
     }
 
     private fun onKey(key: KeySpec) {

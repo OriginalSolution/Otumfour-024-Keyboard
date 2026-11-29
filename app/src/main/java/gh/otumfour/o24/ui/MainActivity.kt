@@ -156,11 +156,16 @@ class MainActivity : AppCompatActivity() {
     private fun slideShell(page: Int): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            clipChildren = true
+            clipToPadding = true
             setBackgroundColor(o24Color(O24Color.BG))
         }
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(o24Color(O24Color.BG))
+            val bar = dp(8)
+            setPadding(bar, bar, bar, bar)
         }
         top.addView(slideBackButton(this) { goBack() })
         stepLabel = TextView(this).apply {
@@ -170,6 +175,7 @@ class MainActivity : AppCompatActivity() {
         }
         top.addView(stepLabel, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(top)
+        root.addView(goldHairline(this))
         val pages = ViewPager2(this)
         pages.adapter = PageAdapter()
         pages.offscreenPageLimit = 1
@@ -217,6 +223,7 @@ class MainActivity : AppCompatActivity() {
                 bindChrome(position)
             }
         })
+        top.bringToFront()
         pages.post {
             (pages.getChildAt(0) as? RecyclerView)?.apply {
                 setBackgroundColor(o24Color(O24Color.BG))
@@ -248,7 +255,7 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(ScrollView(this).apply {
             addView(nav)
-            setBackgroundColor(Color.parseColor("#14110C"))
+            setBackgroundColor(o24Color(O24Color.BG))
         }, LinearLayout.LayoutParams(dp(280), LinearLayout.LayoutParams.MATCH_PARENT))
         val right = PatternFrame(this)
         detail = FrameLayout(this)
@@ -422,8 +429,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun homePage(): View = scrollPage(insetForFooter = true) {
-        addView(BrandHeaderView(this@MainActivity), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(132)))
-        addView(mutedText(this@MainActivity, getString(R.string.home_intro)).apply { gravity = Gravity.CENTER })
+        addView(homeHero())
+        addView(mutedText(this@MainActivity, getString(R.string.home_intro)).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(8), dp(12), dp(4))
+        })
         imeStatusSlot = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
         addView(imeStatusSlot)
         bindImeStatus()
@@ -462,6 +472,31 @@ class MainActivity : AppCompatActivity() {
         addView(mutedText(this@MainActivity, getString(R.string.run_setup_again_help)).apply {
             setPadding(dp(8), dp(6), dp(8), dp(12))
         })
+    }
+
+    private fun homeHero(): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(8), 0, dp(4))
+        }
+        box.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_splash_logo)
+            adjustViewBounds = true
+            contentDescription = getString(R.string.brand_name)
+        }, LinearLayout.LayoutParams(dp(132), dp(132)))
+        box.addView(titleText(this, getString(R.string.brand_name)).apply {
+            setPadding(0, dp(8), 0, 0)
+        })
+        box.addView(TextView(this).apply {
+            text = "024"
+            setTextColor(o24Color(O24Color.CREAM))
+            textSize = 14f
+            letterSpacing = 0.42f
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, 0)
+        })
+        return box
     }
 
     private fun homeCard(title: String, blurb: String, onClick: () -> Unit): View {
