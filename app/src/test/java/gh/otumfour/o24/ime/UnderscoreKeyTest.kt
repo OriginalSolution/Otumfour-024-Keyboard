@@ -37,9 +37,10 @@ class UnderscoreKeyTest {
         assertEquals(period.choices().single(), KeyPreview.text(period, longPress = true))
         assertEquals("_", KeyPreview.text(period, longPress = true))
         assertEquals("_", KeyPreview.text(hyphen, longPress = true))
-        val baseline = KeyPreview.baselineFraction()
-        assertTrue(baseline > 0.6f)
-        assertTrue(baseline < 0.85f)
+        val baseline = KeyPreview.baselineY(100f, 8f)
+        assertTrue(baseline > 78f)
+        assertTrue(baseline < 92f)
+        assertTrue(KeyPreview.underscoreScaleX() > 1.2f)
     }
 
     @Test

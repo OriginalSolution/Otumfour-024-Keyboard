@@ -156,11 +156,16 @@ class MainActivity : AppCompatActivity() {
     private fun slideShell(page: Int): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            clipChildren = true
+            clipToPadding = true
             setBackgroundColor(o24Color(O24Color.BG))
         }
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(o24Color(O24Color.BG))
+            val bar = dp(8)
+            setPadding(bar, bar, bar, bar)
         }
         top.addView(slideBackButton(this) { goBack() })
         stepLabel = TextView(this).apply {
@@ -217,6 +222,7 @@ class MainActivity : AppCompatActivity() {
                 bindChrome(position)
             }
         })
+        top.bringToFront()
         pages.post {
             (pages.getChildAt(0) as? RecyclerView)?.apply {
                 setBackgroundColor(o24Color(O24Color.BG))

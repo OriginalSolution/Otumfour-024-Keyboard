@@ -117,6 +117,9 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
             isVerticalScrollBarEnabled = true
             clipToPadding = true
             clipChildren = true
+            // The step title stays above this scroller. Inset the viewport so a scrolled
+            // card's first lines are not sliced against that bar.
+            setPadding(0, dp(24), 0, dp(8))
             addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
