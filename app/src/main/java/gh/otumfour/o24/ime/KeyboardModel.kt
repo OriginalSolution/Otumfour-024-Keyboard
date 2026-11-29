@@ -39,11 +39,22 @@ data class KeySpec(
     fun choices(): List<String> = extras.ifEmpty { listOfNotNull(alternate) }
 
     /** What the preview bubble should show. A long-press shows the character it will type. */
-    fun previewText(longPress: Boolean): String {
-        if (!longPress) return label
-        val produced = choices().singleOrNull()
-        return if (produced != null && produced != "lang") produced else label
+    fun previewText(longPress: Boolean): String = KeyPreview.text(this, longPress)
+}
+
+/** The bubble and the committed character share this string. "_" is not the key's face label. */
+object KeyPreview {
+    fun text(key: KeySpec, longPress: Boolean): String {
+        if (!longPress) return key.label
+        val produced = key.choices().singleOrNull()
+        return if (produced != null && produced != "lang") produced else key.label
     }
+
+    /**
+     * Baseline, as a fraction of the bubble height. "_" hangs under the baseline, so this
+     * keeps that stroke inside the bubble and below the line where a hyphen sits.
+     */
+    fun baselineFraction(): Float = 0.72f
 }
 
 object KeyboardModel {

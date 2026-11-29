@@ -52,6 +52,9 @@ class MainActivity : AppCompatActivity() {
     private var nextButton: android.widget.Button? = null
     private var backButton: android.widget.Button? = null
     private var section = 0
+    private val navRows = ArrayList<TextView>()
+    private var homeScroll: ScrollView? = null
+    private var chromeFooter: View? = null
     private var developerBox: View? = null
     private var detail: FrameLayout? = null
     private var freezeAdvance = false
@@ -173,7 +176,12 @@ class MainActivity : AppCompatActivity() {
         pages.clipChildren = true
         pages.clipToPadding = true
         pages.setBackgroundColor(o24Color(O24Color.BG))
-        root.addView(pages, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val pagerHost = FrameLayout(this).apply {
+            clipChildren = true
+            clipToPadding = true
+            addView(pages, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        }
+        root.addView(pagerHost, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         val footer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(o24Color(O24Color.BG))
@@ -200,6 +208,8 @@ class MainActivity : AppCompatActivity() {
         }
         footer.addView(row)
         root.addView(footer)
+        chromeFooter = footer
+        footer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyHomeInset() }
         pager = pages
         pages.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -224,6 +234,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             setBackgroundColor(o24Color(O24Color.BG))
         }
+        navRows.clear()
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(16), dp(12), dp(16))
@@ -231,7 +242,9 @@ class MainActivity : AppCompatActivity() {
             addView(mutedText(this@MainActivity, getString(R.string.brand_line)))
         }
         PAGE_TITLES.forEachIndexed { index, title ->
-            nav.addView(navRow(getString(title), index == page) { showDetail(index) })
+            val row = navRow(getString(title)) { showDetail(index) }
+            navRows.add(row)
+            nav.addView(row)
         }
         root.addView(ScrollView(this).apply {
             addView(nav)
@@ -249,22 +262,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDetail(index: Int) {
         section = index
+        selectNav(index)
         val host = detail ?: return
         host.removeAllViews()
         val page = pageAt(index)
         host.addView(page, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     }
 
-    private fun navRow(label: String, selected: Boolean, onClick: () -> Unit): View {
+    private fun selectNav(index: Int) {
+        navRows.forEachIndexed { rowIndex, row ->
+            val on = rowIndex == index
+            row.setTextColor(if (on) o24Color(O24Color.INK) else o24Color(O24Color.CREAM))
+            row.background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(if (on) o24Color(O24Color.GOLD) else Color.TRANSPARENT)
+            }
+        }
+    }
+
+    private fun navRow(label: String, onClick: () -> Unit): TextView {
         val row = TextView(this).apply {
             text = label
             textSize = 16f
-            setTextColor(if (selected) o24Color(O24Color.INK) else o24Color(O24Color.CREAM))
             setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(if (selected) o24Color(O24Color.GOLD) else Color.TRANSPARENT)
-            }
             setOnClickListener { onClick() }
         }
         return row.also {
@@ -401,7 +421,7 @@ class MainActivity : AppCompatActivity() {
         else -> aboutPage()
     }
 
-    private fun homePage(): View = scrollPage {
+    private fun homePage(): View = scrollPage(insetForFooter = true) {
         addView(BrandHeaderView(this@MainActivity), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(132)))
         addView(mutedText(this@MainActivity, getString(R.string.home_intro)).apply { gravity = Gravity.CENTER })
         imeStatusSlot = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
@@ -876,9 +896,25 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, getString(R.string.developer_on), Toast.LENGTH_SHORT).show()
     }
 
-    private fun scrollPage(block: LinearLayout.() -> Unit): View {
+    private fun applyHomeInset() {
+        val footer = chromeFooter ?: return
+        val scroll = homeScroll ?: return
+        val inset = footer.height
+        if (inset <= 0 || scroll.paddingBottom == inset) return
+        scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, inset)
+        scroll.clipToPadding = true
+    }
+
+    private fun scrollPage(insetForFooter: Boolean = false, block: LinearLayout.() -> Unit): View {
         val frame = PatternFrame(this)
-        val scroll = ScrollView(this).apply { isFillViewport = true }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = true
+        }
+        if (insetForFooter) {
+            homeScroll = scroll
+            scroll.post { applyHomeInset() }
+        }
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(24))

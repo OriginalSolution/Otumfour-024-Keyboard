@@ -30,6 +30,16 @@ class UnderscoreKeyTest {
         assertEquals(".", period.previewText(longPress = false))
         assertEquals("_", WordSpan.insertion(period.alternate!!))
         assertFalse(WordSpan.insertion("_").contains(' '))
+        val symbols = KeyboardModel.rows(BoardPage.SYMBOLS, KeyboardLanguage.ENGLISH, ShiftState.OFF, "Enter")
+        val hyphen = symbols.flatten().first { it.value == "-" }
+        assertEquals("_", hyphen.choices().single())
+        assertEquals(hyphen.choices().single(), KeyPreview.text(hyphen, longPress = true))
+        assertEquals(period.choices().single(), KeyPreview.text(period, longPress = true))
+        assertEquals("_", KeyPreview.text(period, longPress = true))
+        assertEquals("_", KeyPreview.text(hyphen, longPress = true))
+        val baseline = KeyPreview.baselineFraction()
+        assertTrue(baseline > 0.6f)
+        assertTrue(baseline < 0.85f)
     }
 
     @Test

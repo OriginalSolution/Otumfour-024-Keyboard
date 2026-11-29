@@ -107,7 +107,7 @@ fun kenteRule(context: Context): View {
     return row
 }
 
-fun o24Card(context: Context, block: LinearLayout.() -> Unit): LinearLayout {
+fun o24Card(context: Context, rule: Boolean = true, block: LinearLayout.() -> Unit): LinearLayout {
     val density = context.resources.displayMetrics.density
     val card = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -127,7 +127,7 @@ fun o24Card(context: Context, block: LinearLayout.() -> Unit): LinearLayout {
             setColor(o24Color(O24Color.CARD))
         }
         clipToOutline = true
-        addView(kenteRule(context))
+        if (rule) addView(kenteRule(context))
         addView(card)
     }
 }

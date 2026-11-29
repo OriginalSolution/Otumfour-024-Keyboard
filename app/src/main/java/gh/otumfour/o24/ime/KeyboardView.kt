@@ -118,7 +118,6 @@ class KeyboardView @JvmOverloads constructor(
     private var pressed: Placed? = null
     private var longFired = false
     private var previewWindow: PopupWindow? = null
-    private var previewText: TextView? = null
     private var downTime = 0L
     private var downX = 0f
     private var downY = 0f
@@ -161,8 +160,9 @@ class KeyboardView @JvmOverloads constructor(
         handler.removeCallbacks(repeatRunnable)
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         if (choices.size == 1) {
-            showPreview(item, key.previewText(longPress = true))
-            onExtra(choices[0])
+            val typed = choices[0]
+            showPreview(item, typed)
+            onExtra(typed)
         } else {
             showChoices(item, choices)
         }
@@ -278,7 +278,7 @@ class KeyboardView @JvmOverloads constructor(
                     clearTrail()
                 }
                 parent?.requestDisallowInterceptTouchEvent(true)
-                showPreview(item, key.label)
+                showPreview(item, KeyPreview.text(key, longPress = false))
                 if (key.repeat) {
                     onKey(key)
                     longFired = true
@@ -574,42 +574,28 @@ class KeyboardView @JvmOverloads constructor(
     private fun showPreview(item: Placed, text: String) {
         if (!previewEnabled || text.isEmpty() || text.length > 3) return
         if (item.key.role == KeySpec.Role.SPACE || item.key.action == KeyAction.ENTER) return
-        if (previewText != null && previewText?.text?.toString() != text) {
-            runCatching { previewWindow?.dismiss() }
-            previewWindow = null
-            previewText = null
-        }
-        val shown = previewText ?: TextView(context).also { view ->
-            view.gravity = Gravity.CENTER
-            view.includeFontPadding = true
-            view.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
-            // The keyboard face draws "_" below the clip of this bubble, so the preview uses a face that keeps it visible.
-            view.typeface = Typeface.DEFAULT_BOLD
-            view.setPadding(dp(12f).toInt(), dp(8f).toInt(), dp(12f).toInt(), dp(14f).toInt())
-            previewText = view
-        }
+        runCatching { previewWindow?.dismiss() }
+        previewWindow = null
         val themeColors = colors
         val fillColor = KeyCap.ensure(themeColors?.keyFill ?: Color.BLACK, themeColors?.keyLabel ?: Color.WHITE)
-        shown.text = text
-        shown.setTextColor(themeColors?.keyLabel ?: Color.WHITE)
-        shown.background = GradientDrawable().apply {
+        val ink = themeColors?.keyLabel ?: Color.WHITE
+        val bubble = PreviewBubble(context, text, ink)
+        bubble.background = GradientDrawable().apply {
             cornerRadius = dp(12f)
             setColor(fillColor)
         }
-        val window = previewWindow ?: PopupWindow(shown, dp(72f).toInt(), dp(84f).toInt(), false).also { popup ->
+        val window = PopupWindow(bubble, dp(76f).toInt(), dp(96f).toInt(), false).also { popup ->
             popup.isTouchable = false
             popup.isClippingEnabled = false
             popup.elevation = dp(8f)
-            previewWindow = popup
         }
-        window.contentView = shown
+        previewWindow = window
         val location = IntArray(2)
         getLocationInWindow(location)
         val x = (location[0] + item.rect.centerX() - window.width / 2f).toInt()
         val y = (location[1] + item.rect.top - window.height - dp(8f)).toInt()
         runCatching {
-            if (window.isShowing) window.update(x, y, window.width, window.height)
-            else if (isAttachedToWindow) window.showAtLocation(this, Gravity.NO_GRAVITY, x, y)
+            if (isAttachedToWindow) window.showAtLocation(this, Gravity.NO_GRAVITY, x, y)
         }
     }
 
@@ -721,3 +707,19 @@ class KeyboardView @JvmOverloads constructor(
 }
 
 enum class Handedness { LEFT, CENTER, RIGHT }
+
+/** Draws the exact preview string. "_" sits under the baseline so it does not read as a hyphen. */
+private class PreviewBubble(context: Context, private val label: String, private val ink: Int) : View(context) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+        color = ink
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 32f, resources.displayMetrics)
+        paint.color = ink
+        val baseline = height * KeyPreview.baselineFraction()
+        canvas.drawText(label, width / 2f, baseline, paint)
+    }
+}
