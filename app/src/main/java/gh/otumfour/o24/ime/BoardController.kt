@@ -78,7 +78,7 @@ class BoardController(
         recents = row()
         column.addView(scroll(recents).apply { visibility = View.GONE }, match())
         toolbar = row()
-        column.addView(scroll(toolbar), match())
+        column.addView(fullStrip(toolbar), match())
         panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
@@ -104,6 +104,34 @@ class BoardController(
         }, gap())
         order.forEach { item ->
             toolbar.addView(iconButton(item.label) { onToolbar(item) }, gap())
+        }
+        spreadToolbar()
+    }
+
+    /** Extra space on a wide screen is shared between chips. A crowded row stays scrollable. */
+    private fun spreadToolbar() {
+        toolbar.post {
+            val host = toolbar.parent as? View ?: return@post
+            val viewport = host.width - host.paddingLeft - host.paddingRight
+            if (viewport <= 0 || toolbar.childCount == 0) return@post
+            var content = 0
+            val baseGap = dp(6)
+            for (i in 0 until toolbar.childCount) {
+                content += toolbar.getChildAt(i).measuredWidth + baseGap
+            }
+            val extra = ToolbarSpread.extraPerChip(viewport, content, toolbar.childCount)
+            var changed = false
+            for (i in 0 until toolbar.childCount) {
+                val lp = toolbar.getChildAt(i).layoutParams as LinearLayout.LayoutParams
+                val start = extra / 2
+                val end = dp(6) + extra - start
+                if (lp.marginStart != start || lp.marginEnd != end) {
+                    lp.marginStart = start
+                    lp.marginEnd = end
+                    changed = true
+                }
+            }
+            if (changed) toolbar.requestLayout()
         }
     }
 
@@ -246,24 +274,51 @@ class BoardController(
         } else {
             group.emoji
         }
-        val grid = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        source.chunked(8).forEach { line ->
-            val row = row()
+        val grid = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        val scroller = ScrollView(context)
+        scroller.addView(grid, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        panel.addView(scroller, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val bind = {
+            val width = scroller.width - scroller.paddingLeft - scroller.paddingRight
+            if (width > 0) bindEmojiGrid(grid, width, source, group)
+        }
+        scroller.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) bind()
+        }
+        scroller.post { bind() }
+        panel.addView(bottomBar())
+    }
+
+    private fun bindEmojiGrid(grid: LinearLayout, width: Int, source: List<String>, group: gh.otumfour.o24.ime.EmojiCatalog.Group) {
+        val columns = EmojiGrid.columns(width, dp(48))
+        val cell = width / columns
+        grid.removeAllViews()
+        source.chunked(columns).forEach { line ->
+            val lineRow = row().apply { gravity = Gravity.CENTER }
             line.forEach { emoji ->
-                row.addView(iconButton(emoji) {
+                lineRow.addView(iconButton(emoji) {
                     bridge.commit(emoji)
                     bridge.rememberEmoji(emoji)
                 }.apply {
+                    gravity = Gravity.CENTER
                     setOnLongClickListener {
                         if (group.toneable) showTones(emoji)
                         true
                     }
-                }, gap())
+                }, LinearLayout.LayoutParams(cell, dp(48)))
             }
-            grid.addView(row)
+            val params = if (line.size == columns) {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            } else {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                }
+            }
+            grid.addView(lineRow, params)
         }
-        panel.addView(ScrollView(context).apply { addView(grid) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        panel.addView(bottomBar())
     }
 
     private fun showTones(emoji: String) {
@@ -514,6 +569,21 @@ class BoardController(
     private fun scroll(child: View) = horizontalStrip(child)
 
     private fun scrollWrap(child: View) = horizontalStrip(child)
+
+    /** Toolbar background fills the keyboard. Chips scroll when they overflow and spread when they do not. */
+    private fun fullStrip(child: View) = HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        isFillViewport = true
+        isHorizontalFadingEdgeEnabled = true
+        setFadingEdgeLength(dp(16))
+        addView(
+            child,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+    }
 
     /** The chip row is as wide as its labels, and the strip scrolls when the screen is narrower. */
     private fun horizontalStrip(child: View) = HorizontalScrollView(context).apply {
