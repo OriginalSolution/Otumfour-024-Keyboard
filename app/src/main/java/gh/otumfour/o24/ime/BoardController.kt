@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -13,6 +14,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import gh.otumfour.o24.ui.ChipFlow
 import gh.otumfour.o24.data.ClipboardHistory
 import gh.otumfour.o24.theme.ThemeColors
 
@@ -84,6 +86,7 @@ class BoardController(
         panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
+            clipChildren = true
             setPadding(dp(8), dp(4), dp(8), dp(8))
         }
         column.addView(panel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(220)))
@@ -436,23 +439,30 @@ class BoardController(
         openPanel()
         panel.setBackgroundColor(Color.parseColor("#14120E"))
         panel.removeAllViews()
-        panel.addView(header("Phrases", "Kept on this phone"))
-        val scroll = ScrollView(context)
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        bridge.phrases().forEach { phrase ->
-            column.addView(phraseChip(phrase) {
-                bridge.commit(if (phrase.endsWith(" ") || phrase.endsWith("?") || phrase.endsWith("!")) phrase else "$phrase ")
-                closePanel()
-            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = dp(6)
-            })
-        }
-        scroll.addView(column)
-        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        panel.addView(phraseChip("Edit") {
+        val head = row()
+        head.addView(header("Phrases", "Kept on this phone"), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        head.addView(phraseChip("Edit") {
             closePanel()
             bridge.openPhrases()
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        })
+        panel.addView(head)
+        val scroll = ScrollView(context).apply {
+            isFillViewport = false
+            isVerticalScrollBarEnabled = true
+            clipToPadding = true
+        }
+        val flow = ChipFlow(context)
+        bridge.phrases().forEach { phrase ->
+            flow.addView(phraseChip(phrase) {
+                bridge.commit(if (phrase.endsWith(" ") || phrase.endsWith("?") || phrase.endsWith("!")) phrase else "$phrase ")
+                closePanel()
+            })
+        }
+        scroll.addView(
+            flow,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+        )
+        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         panel.addView(bottomBar())
     }
 
