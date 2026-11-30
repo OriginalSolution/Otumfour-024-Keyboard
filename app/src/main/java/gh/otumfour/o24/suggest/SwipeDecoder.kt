@@ -1,5 +1,6 @@
 package gh.otumfour.o24.suggest
 
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.ln
 
@@ -18,11 +19,14 @@ object SwipeDecoder {
     private const val PAUSE_MS = 170L
     private const val SAMPLES = 32
     private const val START_END_RADIUS = 1.5f
-    private const val FREQUENCY_WEIGHT = 0.05
+    private const val FREQUENCY_WEIGHT = 0.08
     private const val LOCATION_WEIGHT = 0.45
     private const val SHAPE_WEIGHT = 0.25
     private const val END_WEIGHT = 0.7
     private const val START_WEIGHT = 0.2
+    private const val LENGTH_WEIGHT = 1.15
+    private const val REPEAT_COST = 0.22
+    private const val DWELL_BONUS = 0.18
 
     fun trace(samples: List<SwipeSample>, keys: List<SwipeKey>, keyWidth: Float): String {
         if (samples.isEmpty() || keys.isEmpty()) return ""
@@ -62,7 +66,10 @@ object SwipeDecoder {
         for (key in keys) byLetter[key.letter] = key
         val origin = samples.first()
         val finish = samples.last()
-        val finger = resample(samples.map { it.x to it.y }, SAMPLES)
+        val fingerPoints = moving(samples, width * 0.18f)
+        val finger = resample(fingerPoints, SAMPLES)
+        val fingerLength = pathLength(fingerPoints).coerceAtLeast(width * 0.5f)
+        val dwells = dwellCount(samples, keys, width)
         val radius = width * START_END_RADIUS
         val pool = words.asSequence()
             .filter { (word, _) ->
@@ -74,7 +81,8 @@ object SwipeDecoder {
                 val startGap = hypot(first.x - origin.x, first.y - origin.y)
                 val endGap = hypot(last.x - finish.x, last.y - finish.y)
                 if (startGap > radius || endGap > radius) return@mapNotNull null
-                Candidate(word, freq, idealPath(word, byLetter), startGap, endGap)
+                val shape = collapse(word)
+                Candidate(word, freq, idealPath(shape, byLetter), startGap, endGap, word.length - shape.length)
             }
             .toList()
         if (pool.isEmpty()) return emptyList()
@@ -84,9 +92,21 @@ object SwipeDecoder {
             val shape = pointDistance(centred(finger), centred(template)) / width
             val endCost = candidate.endGap / width
             val startCost = candidate.startGap / width
+            val idealLength = pathLength(candidate.ideal).coerceAtLeast(width * 0.5f)
+            val lengthCost = abs(ln((fingerLength / idealLength).toDouble())).toFloat()
+            val unexplained = (candidate.repeats - dwells).coerceAtLeast(0)
+            val explained = minOf(candidate.repeats, dwells)
             val prior = ln(candidate.freq.coerceAtLeast(1).toDouble()) * FREQUENCY_WEIGHT
             // The last key is not averaged away. Ending on o must beat a more frequent word that ends on p.
-            val score = -(LOCATION_WEIGHT * location + SHAPE_WEIGHT * shape + END_WEIGHT * endCost + START_WEIGHT * startCost) + prior
+            // A short word that only shares the start and end keys loses to a path of a different length.
+            val score = -(
+                LOCATION_WEIGHT * location +
+                    SHAPE_WEIGHT * shape +
+                    END_WEIGHT * endCost +
+                    START_WEIGHT * startCost +
+                    LENGTH_WEIGHT * lengthCost +
+                    REPEAT_COST * unexplained
+                ) + prior + DWELL_BONUS * explained
             candidate.word to score
         }.sortedByDescending { it.second }
         val out = ArrayList<String>(limit)
@@ -102,6 +122,63 @@ object SwipeDecoder {
             val key = byLetter.getValue(letter)
             key.x to key.y
         }
+
+    /** Consecutive repeats become one key. "hello" is drawn as h-e-l-o. */
+    private fun collapse(word: String): String {
+        val out = StringBuilder()
+        for (letter in word) {
+            if (out.isEmpty() || out.last() != letter) out.append(letter)
+        }
+        return out.toString()
+    }
+
+    /** Drop the jitter of a finger that is resting on one key, and keep the real travel. */
+    private fun moving(samples: List<SwipeSample>, minStep: Float): List<Pair<Float, Float>> {
+        if (samples.isEmpty()) return emptyList()
+        val out = ArrayList<Pair<Float, Float>>()
+        var lastX = samples.first().x
+        var lastY = samples.first().y
+        out.add(lastX to lastY)
+        for (index in 1 until samples.lastIndex) {
+            val sample = samples[index]
+            if (hypot(sample.x - lastX, sample.y - lastY) >= minStep) {
+                lastX = sample.x
+                lastY = sample.y
+                out.add(lastX to lastY)
+            }
+        }
+        val end = samples.last()
+        if (hypot(end.x - lastX, end.y - lastY) > 0.5f) out.add(end.x to end.y)
+        return out
+    }
+
+    private fun pathLength(points: List<Pair<Float, Float>>): Float {
+        var total = 0f
+        for (index in 1 until points.size) {
+            total += hypot(points[index].first - points[index - 1].first, points[index].second - points[index - 1].second)
+        }
+        return total
+    }
+
+    private fun dwellCount(samples: List<SwipeSample>, keys: List<SwipeKey>, keyWidth: Float): Int {
+        if (samples.isEmpty()) return 0
+        val visits = ArrayList<Visit>()
+        for (sample in samples) {
+            val key = nearest(sample.x, sample.y, keys) ?: continue
+            val last = visits.lastOrNull()
+            if (last != null && last.letter == key.letter) {
+                last.end = sample.time
+                last.travel += hypot(sample.x - last.x, sample.y - last.y)
+                last.x = sample.x
+                last.y = sample.y
+            } else {
+                visits.add(Visit(key.letter, sample.time, sample.time, sample.x, sample.y, 0f))
+            }
+        }
+        return visits.count { visit ->
+            visit.end - visit.start >= PAUSE_MS || visit.travel > keyWidth * 0.85f
+        }
+    }
 
     private fun nearest(x: Float, y: Float, keys: List<SwipeKey>): SwipeKey? {
         var best: SwipeKey? = null
@@ -170,6 +247,7 @@ object SwipeDecoder {
         val ideal: List<Pair<Float, Float>>,
         val startGap: Float,
         val endGap: Float,
+        val repeats: Int,
     )
 
     private class Visit(

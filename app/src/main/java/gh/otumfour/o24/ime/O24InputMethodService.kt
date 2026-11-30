@@ -469,12 +469,12 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             val ic = currentInputConnection
             val inserted = ic != null && MediaInsert.commitFile(this@O24InputMethodService, ic, file, "image/png")
-            if (inserted || symbol == null) {
-                if (!inserted) showStatus("This field does not accept stickers.")
+            if (inserted) return
+            if (symbol == null) {
+                showStatus("This field does not accept stickers.")
                 return
             }
-            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
-            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(symbol.name, symbol.name))
+            ic?.commitText(symbol.name, 1)
             val uri = runCatching {
                 androidx.core.content.FileProvider.getUriForFile(this@O24InputMethodService, packageName + ".files", file)
             }.getOrNull()
@@ -482,15 +482,13 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
                 val send = Intent(Intent.ACTION_SEND)
                     .setType("image/png")
                     .putExtra(Intent.EXTRA_STREAM, uri)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { startActivity(Intent.createChooser(send, symbol.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                launchExternal(Intent.createChooser(send, symbol.name))
             }
-            showStatus("Copied " + symbol.name)
+            showStatus(symbol.name)
         }
         override fun phrases(): List<String> = PhrasesStore(this@O24InputMethodService).all()
-        override fun savePhrases(phrases: List<String>) {
-            PhrasesStore(this@O24InputMethodService).save(phrases)
-        }
+        override fun openPhrases() = openSettings(gh.otumfour.o24.ui.SettingsPages.TYPING)
         override fun showStatus(message: String) = this@O24InputMethodService.showStatus(message)
         override fun keysVisible(visible: Boolean) {
             keyboard?.visibility = if (visible) View.VISIBLE else View.GONE
@@ -1162,11 +1160,17 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         return card
     }
 
-    private fun openSettings() {
+    private fun openSettings(page: Int = 0) {
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra(MainActivity.EXTRA_OPEN, true)
+            putExtra(MainActivity.EXTRA_PAGE, page)
         }
+        launchExternal(intent)
+    }
+
+    private fun launchExternal(intent: Intent) {
+        val flagged = Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 val options = ActivityOptions.makeBasic().apply {
@@ -1175,18 +1179,18 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
                 }
                 val pending = PendingIntent.getActivity(
                     this,
-                    7,
-                    intent,
+                    flagged.hashCode(),
+                    flagged,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
                 pending.send(this, 0, null, null, null, null, options.toBundle())
             } else {
-                startActivity(intent)
+                startActivity(flagged)
             }
         } catch (error: Throwable) {
-            Log.e(TAG, "Settings did not open from the keyboard", error)
-            runCatching { startActivity(intent) }
-                .onFailure { Log.e(TAG, "Settings fallback failed", it) }
+            Log.e(TAG, "Could not open from the keyboard", error)
+            runCatching { startActivity(flagged) }
+                .onFailure { Log.e(TAG, "External launch fallback failed", it) }
         }
     }
 

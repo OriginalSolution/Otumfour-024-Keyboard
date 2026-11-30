@@ -661,6 +661,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun typingPage(): View = scrollPage {
         addView(sectionLabel(this@MainActivity, getString(R.string.settings_typing)))
+        addView(phrasesCard())
         val settings = store.get()
         addView(choiceCard(
             getString(R.string.typing_key_height),
@@ -708,7 +709,6 @@ class MainActivity : AppCompatActivity() {
         addView(toggleCard(getString(R.string.typing_swipe), getString(R.string.typing_swipe_help), store.get().swipeTyping) { checked ->
             store.update { it.copy(swipeTyping = checked) }
         })
-        addView(phrasesCard())
         addView(toggleCard(getString(R.string.typing_caps), getString(R.string.typing_caps_help), store.get().autoCapitalise) { checked ->
             store.update { it.copy(autoCapitalise = checked) }
         })
@@ -729,19 +729,45 @@ class MainActivity : AppCompatActivity() {
             setHintTextColor(o24Color(O24Color.MUTED))
         }
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun paint() {
+        var editing = -1
+        var paint: () -> Unit = {}
+        val save = goldAction(getString(R.string.phrases_add)) {
+            val text = field.text?.toString()?.trim().orEmpty()
+            if (text.isNotEmpty()) {
+                val current = phrases.all().toMutableList()
+                if (editing in current.indices) current[editing] = text else current.add(text)
+                editing = -1
+                phrases.save(current)
+                field.setText("")
+                paint()
+            }
+        }
+        paint = {
             list.removeAllViews()
             val current = phrases.all().toMutableList()
+            if (editing !in current.indices) editing = -1
+            save.text = if (editing >= 0) "Save" else getString(R.string.phrases_add)
             current.forEachIndexed { index, phrase ->
                 val line = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                 }
                 line.addView(bodyText(this@MainActivity, phrase), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                line.addView(outlineAction("Edit") {
+                    editing = index
+                    field.setText(phrase)
+                    field.setSelection(phrase.length)
+                    paint()
+                })
                 line.addView(outlineAction("Up") {
                     if (index > 0) {
                         val item = current.removeAt(index)
                         current.add(index - 1, item)
+                        editing = when (editing) {
+                            index -> index - 1
+                            index - 1 -> index
+                            else -> editing
+                        }
                         phrases.save(current)
                         paint()
                     }
@@ -750,12 +776,23 @@ class MainActivity : AppCompatActivity() {
                     if (index < current.lastIndex) {
                         val item = current.removeAt(index)
                         current.add(index + 1, item)
+                        editing = when (editing) {
+                            index -> index + 1
+                            index + 1 -> index
+                            else -> editing
+                        }
                         phrases.save(current)
                         paint()
                     }
                 })
                 line.addView(outlineAction("Remove") {
                     current.removeAt(index)
+                    editing = when {
+                        editing == index -> -1
+                        editing > index -> editing - 1
+                        else -> editing
+                    }
+                    if (editing < 0) field.setText("")
                     phrases.save(current)
                     paint()
                 })
@@ -767,14 +804,7 @@ class MainActivity : AppCompatActivity() {
             addView(sectionLabel(this@MainActivity, getString(R.string.phrases_title)))
             addView(mutedText(this@MainActivity, getString(R.string.phrases_help)))
             addView(field)
-            addView(goldAction(getString(R.string.phrases_add)) {
-                val text = field.text?.toString()?.trim().orEmpty()
-                if (text.isNotEmpty()) {
-                    phrases.save(phrases.all() + text)
-                    field.setText("")
-                    paint()
-                }
-            })
+            addView(save)
             addView(list)
         }
     }
