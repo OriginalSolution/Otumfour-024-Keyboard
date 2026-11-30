@@ -36,9 +36,20 @@ class SplashLayoutTest {
             val top = place.cy - place.radius * SplashLayout.TOP_EXTENT
             val bottom = place.cy + place.radius * SplashLayout.BOTTOM_EXTENT
             val side = place.radius * SplashLayout.SIDE_EXTENT
+            val fringe = place.cy + place.radius * SplashLayout.FRINGE_BOTTOM
             assertTrue("${screen.name} radius", place.radius > 8f)
             assertTrue("${screen.name} top $top", top >= pad - 1f)
-            assertTrue("${screen.name} fringe $bottom text ${place.textTop}", bottom <= place.textTop + 1f)
+            assertTrue("${screen.name} group $bottom text ${place.textTop}", bottom <= place.textTop + 1f)
+            assertTrue("${screen.name} mark under fringe", place.stoolTop + 1f >= fringe)
+            assertTrue(
+                "${screen.name} mark above words",
+                place.stoolTop + place.stoolHeight <= place.textTop + 1f,
+            )
+            assertTrue(
+                "${screen.name} mark width",
+                place.cx - place.stoolWidth / 2f >= pad - 1f &&
+                    place.cx + place.stoolWidth / 2f <= screen.width - pad + 1f,
+            )
             assertTrue("${screen.name} left", place.cx - side >= pad - 1f)
             assertTrue("${screen.name} right", place.cx + side <= screen.width - pad + 1f)
             assertTrue(
