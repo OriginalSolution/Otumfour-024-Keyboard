@@ -12,9 +12,9 @@ sɛ	24
 yɛ	30
 kɔ	26
 bra	24
-akwaaba	28
-medaase	26
-ayekoo	32
+akwaaba	120000
+medaase	120000
+ayekoo	80000
 mepa	16
 kyɛw	16
 ɛte	20
@@ -55,7 +55,7 @@ ha	10
 hɔ	10
 adɛn	10
 sika	10
-maakye	12
+maakye	900000
 mema	10
 wo	8
 ahyɛ	6

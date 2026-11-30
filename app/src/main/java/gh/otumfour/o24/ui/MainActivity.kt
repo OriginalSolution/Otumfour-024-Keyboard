@@ -709,6 +709,11 @@ class MainActivity : AppCompatActivity() {
         addView(toggleCard(getString(R.string.typing_swipe), getString(R.string.typing_swipe_help), store.get().swipeTyping) { checked ->
             store.update { it.copy(swipeTyping = checked) }
         })
+        if (gh.otumfour.o24.BuildConfig.DEBUG) {
+            addView(toggleCard(getString(R.string.typing_glide_trace), getString(R.string.typing_glide_trace_help), store.get().glideTrace) { checked ->
+                store.update { it.copy(glideTrace = checked) }
+            })
+        }
         addView(toggleCard(getString(R.string.typing_caps), getString(R.string.typing_caps_help), store.get().autoCapitalise) { checked ->
             store.update { it.copy(autoCapitalise = checked) }
         })

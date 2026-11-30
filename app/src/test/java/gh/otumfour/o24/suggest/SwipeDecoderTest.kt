@@ -234,7 +234,7 @@ class SwipeDecoderTest {
     private fun english(): List<Pair<String, Int>> {
         val roots = listOf(java.io.File("src/main/assets/dictionaries"), java.io.File("app/src/main/assets/dictionaries"))
         val root = roots.first { java.io.File(it, "en-freq.txt").exists() }
-        val lines = java.io.File(root, "en-freq.txt").readLines() + java.io.File(root, "en.txt").readLines()
+        val lines = listOf("en-freq.txt", "en.txt", "tw-as.txt").flatMap { java.io.File(root, it).readLines() }
         return lines.mapNotNull { line ->
             val trimmed = line.trim()
             if (trimmed.isEmpty() || trimmed.startsWith("#")) return@mapNotNull null

@@ -1,6 +1,7 @@
 package gh.otumfour.o24.data
 
 import android.content.Context
+import gh.otumfour.o24.BuildConfig
 import gh.otumfour.o24.lang.KeyboardLanguage
 import gh.otumfour.o24.theme.BackgroundStrength
 import gh.otumfour.o24.theme.ThemeId
@@ -26,6 +27,7 @@ data class O24Settings(
     val keyboardScale: Float = 1f,
     val hand: String = "center",
     val toolbar: String = "",
+    val glideTrace: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -64,6 +66,7 @@ class SettingsStore(context: Context) {
             keyboardScale = prefs.getFloat(KEY_SCALE, 1f),
             hand = prefs.getString(KEY_HAND, "center").orEmpty().ifBlank { "center" },
             toolbar = prefs.getString(KEY_TOOLBAR, "").orEmpty(),
+            glideTrace = prefs.getBoolean(KEY_GLIDE_TRACE, BuildConfig.DEBUG),
         )
     }
 
@@ -123,6 +126,7 @@ class SettingsStore(context: Context) {
             .putFloat(KEY_SCALE, next.keyboardScale)
             .putString(KEY_HAND, next.hand)
             .putString(KEY_TOOLBAR, next.toolbar)
+            .putBoolean(KEY_GLIDE_TRACE, next.glideTrace)
             .commit()
     }
 
@@ -156,6 +160,7 @@ class SettingsStore(context: Context) {
         const val KEY_SCALE = "keyboard_scale"
         const val KEY_HAND = "hand"
         const val KEY_TOOLBAR = "toolbar"
+        const val KEY_GLIDE_TRACE = "glide_trace"
         const val KEY_ONBOARDED = "onboarded"
         const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         const val KEY_CLOSE_WHEN_ACTIVE = "close_when_active"
