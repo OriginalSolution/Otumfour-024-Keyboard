@@ -63,15 +63,25 @@ class KeyboardView @JvmOverloads constructor(
     var rows: List<List<KeySpec>> = emptyList()
         set(value) {
             field = value
-            if (width > 0 && height > 0) {
+            if (pressed != null) {
+                // A startup or resize reload must not rebuild the keys under the finger.
+                // That relayout is what cancels the first swipe after the keyboard appears.
+                deferUntilGestureEnds {
+                    if (width > 0 && height > 0) layoutKeys()
+                    requestLayout()
+                    invalidate()
+                }
+            } else if (width > 0 && height > 0) {
                 layoutKeys()
+                requestLayout()
+                invalidate()
             } else {
                 post {
-                    if (width > 0 && height > 0) layoutKeys()
+                    if (width > 0 && height > 0 && pressed == null) layoutKeys()
                 }
+                requestLayout()
+                invalidate()
             }
-            requestLayout()
-            invalidate()
         }
 
     var onKey: (KeySpec) -> Unit = {}
@@ -124,6 +134,14 @@ class KeyboardView @JvmOverloads constructor(
     private var artCanvas: Canvas? = null
     private val handler = Handler(Looper.getMainLooper())
     private var pressed: Placed? = null
+    private var missedDown: SwipeSample? = null
+    private var previewItem: Placed? = null
+    private var deferred: (() -> Unit)? = null
+    private val previewRunnable = Runnable {
+        val item = previewItem ?: return@Runnable
+        if (pressed !== item || swiping) return@Runnable
+        showPreview(item, KeyPreview.text(item.key, longPress = false))
+    }
     private var longFired = false
     private var previewWindow: PopupWindow? = null
     private var downTime = 0L
@@ -183,7 +201,7 @@ class KeyboardView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         art = null
-        layoutKeys()
+        if (pressed == null) layoutKeys() else deferUntilGestureEnds { if (pressed == null) layoutKeys() }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -279,40 +297,22 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (placed.isEmpty() && width > 0 && height > 0 && rows.isNotEmpty()) layoutKeys()
+        ensurePlaced()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val item = hitPlaced(event.x, event.y) ?: return true
-                val key = item.key
-                pressed = item
-                longFired = false
-                swiping = false
-                swipeHapticSent = false
-                downTime = event.eventTime
-                downX = event.x
-                downY = event.y
-                lastX = event.x
-                lastY = event.y
-                if (swipeEnabled) {
-                    trail.clear()
-                    trailUntil = 0L
-                    trail.add(SwipeSample(event.x, event.y, event.eventTime))
-                } else {
-                    clearTrail()
+                missedDown = null
+                val item = hitPlaced(event.x, event.y)
+                if (item == null) {
+                    // Keys are not placed yet (the keyboard has just opened or resized).
+                    // Keep the point. MOVE and UP after layout still belong to this stroke.
+                    missedDown = SwipeSample(event.x, event.y, event.eventTime)
+                    return true
                 }
-                parent?.requestDisallowInterceptTouchEvent(true)
-                showPreview(item, KeyPreview.text(key, longPress = false))
-                if (key.repeat) {
-                    onKey(key)
-                    longFired = true
-                    handler.postDelayed(repeatRunnable, 320L)
-                    tick()
-                } else if (key.alternate != null) {
-                    handler.postDelayed(longRunnable, 380L)
-                }
-                invalidate()
+                beginTouch(item, event.x, event.y, event.eventTime)
             }
             MotionEvent.ACTION_MOVE -> {
+                if (pressed == null) recoverMissedDown(event)
+                if (pressed == null) return true
                 lastX = event.x
                 lastY = event.y
                 val travel = hypot(event.x - downX, event.y - downY)
@@ -327,6 +327,7 @@ class KeyboardView @JvmOverloads constructor(
                     if (longFired) onUndoExtra()
                     longFired = false
                     hidePreview()
+                    handler.removeCallbacks(previewRunnable)
                     handler.removeCallbacks(longRunnable)
                     handler.removeCallbacks(repeatRunnable)
                     if (!swipeHapticSent) {
@@ -337,17 +338,18 @@ class KeyboardView @JvmOverloads constructor(
                 invalidate()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (pressed == null) recoverMissedDown(event)
                 handler.removeCallbacks(longRunnable)
                 handler.removeCallbacks(repeatRunnable)
+                handler.removeCallbacks(previewRunnable)
                 hidePreview()
                 val key = pressed?.key
                 val letter = key?.value?.length == 1 && key.value[0].isLetter()
                 if (swipeEnabled && pressed != null) appendTrail(event)
                 val moved = hypot(event.x - downX, event.y - downY)
-                // A gesture that arrives as DOWN then UP, with the path only in the UP
-                // history, never set swiping on MOVE. Still decode it.
-                val glide = event.actionMasked == MotionEvent.ACTION_UP &&
-                    swipeEnabled &&
+                // UP without MOVE (the path is in the UP history), and CANCEL from the
+                // show/resize relayout, still carry a finished stroke.
+                val glide = swipeEnabled &&
                     letter &&
                     trail.size > 1 &&
                     (swiping || moved > swipeTravel())
@@ -375,10 +377,68 @@ class KeyboardView @JvmOverloads constructor(
                 }
                 pressed = null
                 swiping = false
+                missedDown = null
                 invalidate()
+                runDeferred()
             }
         }
         return true
+    }
+
+    /** The keyboard has just been shown and the rows were set before it was measured. */
+    private fun ensurePlaced() {
+        if (placed.isEmpty() && width > 0 && height > 0 && rows.isNotEmpty() && pressed == null) layoutKeys()
+    }
+
+    private fun beginTouch(item: Placed, x: Float, y: Float, time: Long) {
+        val key = item.key
+        pressed = item
+        longFired = false
+        swiping = false
+        swipeHapticSent = false
+        downTime = time
+        downX = x
+        downY = y
+        lastX = x
+        lastY = y
+        if (swipeEnabled) {
+            trail.clear()
+            trailUntil = 0L
+            trail.add(SwipeSample(x, y, time))
+        } else {
+            clearTrail()
+        }
+        parent?.requestDisallowInterceptTouchEvent(true)
+        previewItem = item
+        handler.post(previewRunnable)
+        if (key.repeat) {
+            onKey(key)
+            longFired = true
+            handler.postDelayed(repeatRunnable, 320L)
+            tick()
+        } else if (key.alternate != null) {
+            handler.postDelayed(longRunnable, 380L)
+        }
+        invalidate()
+    }
+
+    /**
+     * ACTION_DOWN arrived before the keys existed, or the window ate the DOWN
+     * (the first stream after show or resize). Start the stroke from that point
+     * once a letter is under it.
+     */
+    private fun recoverMissedDown(event: MotionEvent) {
+        ensurePlaced()
+        val start = missedDown ?: if (event.historySize > 0) {
+            SwipeSample(event.getHistoricalX(0), event.getHistoricalY(0), event.getHistoricalEventTime(0))
+        } else {
+            SwipeSample(event.x, event.y, event.eventTime)
+        }
+        val item = hitPlaced(start.x, start.y) ?: return
+        val value = item.key.value
+        if (value.length != 1 || !value[0].isLetter()) return
+        beginTouch(item, start.x, start.y, start.time)
+        missedDown = null
     }
 
     private fun paintsFor(key: KeySpec, row: Int, theme: ThemeColors, down: Boolean): Triple<Int, Int, Int> {
@@ -434,9 +494,28 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     private fun layoutKeys() {
+        if (width == 0 || height == 0 || rows.isEmpty() || pressed != null) return
         placed.clear()
-        if (width == 0 || height == 0 || rows.isEmpty()) return
         layoutJoined()
+    }
+
+    internal val gestureActive: Boolean
+        get() = pressed != null
+
+    internal fun deferUntilGestureEnds(block: () -> Unit) {
+        val earlier = deferred
+        deferred = {
+            earlier?.invoke()
+            block()
+        }
+    }
+
+    internal fun letterCentres(): List<SwipeKey> = letterKeys()
+
+    private fun runDeferred() {
+        val block = deferred ?: return
+        deferred = null
+        post(block)
     }
 
     private fun layoutJoined() {
@@ -618,9 +697,12 @@ class KeyboardView @JvmOverloads constructor(
             setColor(fillColor)
         }
         val window = PopupWindow(bubble, dp(76f).toInt(), dp(96f).toInt(), false).also { popup ->
+            popup.inputMethodMode = PopupWindow.INPUT_METHOD_NOT_NEEDED
             popup.isTouchable = false
+            popup.isFocusable = false
             popup.isClippingEnabled = false
             popup.elevation = dp(8f)
+            if (android.os.Build.VERSION.SDK_INT >= 29) popup.isTouchModal = false
         }
         previewWindow = window
         val location = IntArray(2)

@@ -330,6 +330,11 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
      * still fills the padded strip, so the cloth or photo runs behind the bar.
      */
     private fun applyNavigationPadding(insets: WindowInsetsCompat?) {
+        val board = keyboard
+        if (board != null && board.gestureActive) {
+            board.deferUntilGestureEnds { applyNavigationPadding(insets) }
+            return
+        }
         val view = root ?: return
         val resolved = insets
             ?: ViewCompat.getRootWindowInsets(view)
@@ -493,16 +498,6 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
                 return
             }
             ic?.commitText(symbol.name, 1)
-            val uri = runCatching {
-                androidx.core.content.FileProvider.getUriForFile(this@O24InputMethodService, packageName + ".files", file)
-            }.getOrNull()
-            if (uri != null) {
-                val send = Intent(Intent.ACTION_SEND)
-                    .setType("image/png")
-                    .putExtra(Intent.EXTRA_STREAM, uri)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                launchExternal(Intent.createChooser(send, symbol.name))
-            }
             showStatus(symbol.name)
         }
         override fun phrases(): List<String> = PhrasesStore(this@O24InputMethodService).all()
