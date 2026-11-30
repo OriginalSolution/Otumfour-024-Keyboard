@@ -93,7 +93,6 @@ class MainActivity : AppCompatActivity() {
         val start = savedInstanceState?.getInt(STATE_PAGE)
             ?: intent.getIntExtra(EXTRA_PAGE, 0)
         installUi(start.coerceIn(0, PAGE_COUNT - 1))
-        if (savedInstanceState == null) LaunchArt.show(this)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1029,6 +1028,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun aboutPage(): View = scrollPage {
+        addView(toggleCard(
+            getString(R.string.settings_splash),
+            getString(R.string.settings_splash_help),
+            store.get().splashAnimation,
+        ) { checked ->
+            store.update { it.copy(splashAnimation = checked) }
+        })
         addView(aboutColumn(this@MainActivity) { revealDeveloper() })
     }
 
