@@ -71,6 +71,7 @@ class KeyboardView @JvmOverloads constructor(
     var onKey: (KeySpec) -> Unit = {}
     var onAlternate: (KeySpec) -> Unit = {}
     var onExtra: (String) -> Unit = {}
+    var onUndoExtra: () -> Unit = {}
     var onSwipe: (List<SwipeSample>, List<SwipeKey>, Float) -> Unit = { _, _, _ -> }
     var handedness: Handedness = Handedness.CENTER
         set(value) {
@@ -124,6 +125,8 @@ class KeyboardView @JvmOverloads constructor(
     private var downY = 0f
     private var swiping = false
     private var swipeHapticSent = false
+    private var lastX = 0f
+    private var lastY = 0f
     private val trail = ArrayList<SwipeSample>()
     private var trailUntil = 0L
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -148,6 +151,8 @@ class KeyboardView @JvmOverloads constructor(
     private val longRunnable = Runnable {
         val item = pressed ?: return@Runnable
         val key = item.key
+        val moved = hypot(lastX - downX, lastY - downY)
+        if (swipeEnabled && SwipeGesture.suppressLongPress(moved, resources.displayMetrics.density)) return@Runnable
         if (key.alternate == "lang") {
             longFired = true
             handler.removeCallbacks(repeatRunnable)
@@ -279,6 +284,8 @@ class KeyboardView @JvmOverloads constructor(
                 downTime = event.eventTime
                 downX = event.x
                 downY = event.y
+                lastX = event.x
+                lastY = event.y
                 if (swipeEnabled) {
                     trail.clear()
                     trailUntil = 0L
@@ -299,12 +306,19 @@ class KeyboardView @JvmOverloads constructor(
                 invalidate()
             }
             MotionEvent.ACTION_MOVE -> {
+                lastX = event.x
+                lastY = event.y
                 val travel = hypot(event.x - downX, event.y - downY)
                 if (swipeEnabled) trail.add(SwipeSample(event.x, event.y, event.eventTime))
                 val key = pressed?.key
                 val letter = key?.value?.length == 1 && key.value[0].isLetter()
+                if (swipeEnabled && letter && SwipeGesture.suppressLongPress(travel, resources.displayMetrics.density)) {
+                    handler.removeCallbacks(longRunnable)
+                }
                 if (!swiping && swipeEnabled && letter && travel > swipeTravel()) {
                     swiping = true
+                    if (longFired) onUndoExtra()
+                    longFired = false
                     hidePreview()
                     handler.removeCallbacks(longRunnable)
                     handler.removeCallbacks(repeatRunnable)

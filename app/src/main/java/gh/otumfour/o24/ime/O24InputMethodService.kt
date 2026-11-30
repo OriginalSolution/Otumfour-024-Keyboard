@@ -98,6 +98,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     private var themeDialog: Dialog? = null
     private var undo: Undo? = null
     private var swipeCommitted: String? = null
+    private var pendingExtra: String? = null
     private val rejected = HashSet<String>()
     private var lastChar = ""
     private var lastCharAt = 0L
@@ -274,7 +275,16 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         board.onKey = { key -> onKey(key) }
         board.onAlternate = { key -> onAlternate(key) }
         board.onExtra = { text ->
-            currentInputConnection?.let { commitChar(it, WordSpan.insertion(text)) }
+            val written = WordSpan.insertion(text)
+            currentInputConnection?.let { commitChar(it, written) }
+            pendingExtra = written
+        }
+        board.onUndoExtra = {
+            val extra = pendingExtra
+            if (extra != null) {
+                pendingExtra = null
+                currentInputConnection?.deleteSurroundingText(extra.length, 0)
+            }
         }
         board.onSwipe = { samples, keys, width -> onSwipe(samples, keys, width) }
         board.hapticEnabled = settings.haptic
@@ -390,6 +400,13 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     private fun boardBridge() = object : BoardController.Bridge {
         override fun commit(text: String) {
             currentInputConnection?.let { commitChar(it, WordSpan.insertion(text)) }
+        }
+        override fun insertPhrase(phrase: String) {
+            val ic = currentInputConnection ?: return
+            val before = ic.getTextBeforeCursor(1, 0)?.toString().orEmpty()
+            val lead = if (before.isNotEmpty() && !before[0].isWhitespace()) " " else ""
+            val tail = if (phrase.endsWith(" ") || phrase.endsWith("?") || phrase.endsWith("!")) "" else " "
+            commitChar(ic, lead + phrase + tail)
         }
         override fun backspace() {
             val ic = currentInputConnection ?: return
@@ -645,6 +662,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         lastCharAt = now
         undo = null
         swipeCommitted = null
+        if (pendingExtra != value) pendingExtra = null
         if (value.length == 1 && value[0] in ".!?,") {
             val token = currentWord()
             correctCurrentWord(ic, trailing = value)

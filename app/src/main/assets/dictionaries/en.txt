@@ -114,9 +114,12 @@ ashanti	20
 asantehene	18
 otumfuo	18
 otumfour	12
-# Everyday greetings on this keyboard, so a glide can prefer them to a lookalike English word.
-akwaaba	40000
-medaase	40000
+# Everyday words on this keyboard, so a glide can prefer them to a lookalike English word.
+akwaaba	220000
+medaase	260000
+ayekoo	200000
+maakye	750000
+coffee	900000
 # letter is common enough that a full l-e-t-e-r glide beats the shorter word let.
 letter	250000
 sorry	18
