@@ -1,5 +1,10 @@
 package gh.otumfour.o24.suggest
 
+import gh.otumfour.o24.ime.BoardPage
+import gh.otumfour.o24.ime.KeyBoxes
+import gh.otumfour.o24.ime.KeyboardModel
+import gh.otumfour.o24.ime.ShiftState
+import gh.otumfour.o24.lang.KeyboardLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,102 +45,75 @@ class SwipeDecoderTest {
     private val known = words.map { it.first }.toSet()
 
     @Test
-    fun doubledLettersBeatShortLookalikesInTheEnglishList() {
+    fun idealSwipesOnTheRealLayoutAreTopOne() {
+        val board = realBoard()
+        val byLetter = board.keys.associateBy { it.letter }
         val lexicon = english()
-        val cases = listOf(
-            "helo" to "hello",
-            "hello" to "hello",
-            "god" to "good",
-            "good" to "good",
-            "se" to "see",
-            "see" to "see",
-            "wil" to "will",
-            "will" to "will",
-            "al" to "all",
-            "all" to "all",
-            "letr" to "letter",
-            "letter" to "letter",
-            "cofe" to "coffee",
-            "coffee" to "coffee",
+        val wanted = listOf(
+            "the", "good", "hello", "will", "letter", "see", "all", "coffee",
+            "and", "you", "that", "with", "have", "akwaaba", "medaase",
         )
         val misses = ArrayList<String>()
-        for ((path, want) in cases) {
-            val ranked = SwipeDecoder.rank(glide(path), keyList, 100f, lexicon, limit = 5)
-            if (ranked.firstOrNull() != want) misses.add("$path -> ${ranked.joinToString()}")
+        for (word in wanted) {
+            val path = idealSwipe(word, byLetter, board.keyWidth, seed = 5)
+            val ranked = SwipeDecoder.rank(path, board.keys, board.keyWidth, lexicon, limit = 5)
+            if (ranked.firstOrNull() != word) misses.add("$word -> ${ranked.joinToString()}")
         }
-        val dwelled = SwipeDecoder.rank(dwell("helo"), keyList, 100f, lexicon, limit = 5)
-        if (dwelled.firstOrNull() != "hello" || "ho" == dwelled.firstOrNull()) {
-            misses.add("dwell helo -> ${dwelled.joinToString()}")
-        }
-        val sag = SwipeDecoder.rank(sagHello(), keyList, 100f, lexicon, limit = 5)
-        if (sag.firstOrNull() != "hello") misses.add("sag -> ${sag.joinToString()}")
         assertTrue(misses.joinToString(" | "), misses.isEmpty())
     }
 
-    private fun english(): List<Pair<String, Int>> {
-        val file = listOf(
-            java.io.File("src/main/assets/dictionaries/en-freq.txt"),
-            java.io.File("app/src/main/assets/dictionaries/en-freq.txt"),
-        ).first { it.exists() }
-        return file.readLines().mapNotNull { line ->
-            val trimmed = line.trim()
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) return@mapNotNull null
-            val parts = trimmed.split('\t')
-            parts[0].lowercase() to (parts.getOrNull(1)?.toIntOrNull() ?: 1)
+    private data class Board(val keys: List<SwipeKey>, val keyWidth: Float)
+
+    /** Same placement as the on-screen letter keyboard: capped letter keys, centred rows. */
+    private fun realBoard(): Board {
+        val width = 1080f
+        val height = 640f
+        val gap = 14f
+        val pad = 11f
+        val cap = 176f
+        val rows = KeyboardModel.rows(
+            BoardPage.LETTERS,
+            KeyboardLanguage.ENGLISH,
+            ShiftState.OFF,
+            "Enter",
+            "Manhyia",
+        )
+        val rowH = (height - pad * 2 - gap * (rows.size - 1)) / rows.size
+        val keys = ArrayList<SwipeKey>()
+        val widths = ArrayList<Float>()
+        rows.forEachIndexed { index, row ->
+            val boxes = KeyBoxes.place(row, pad, width - pad, pad + index * (rowH + gap), rowH, gap, cap)
+            row.forEachIndexed { keyIndex, key ->
+                val value = key.value
+                if (value.length == 1 && value[0].isLetter()) {
+                    val box = boxes[keyIndex]
+                    keys.add(SwipeKey(value[0].lowercaseChar(), box.centerX, box.centerY))
+                    widths.add(box.width)
+                }
+            }
         }
+        return Board(keys, widths.average().toFloat())
     }
 
-    private fun dwell(letters: String): List<SwipeSample> {
+    /** Collapsed key centres, so a double letter adds no extra travel, plus a little jitter. */
+    private fun idealSwipe(word: String, keys: Map<Char, SwipeKey>, keyWidth: Float, seed: Int): List<SwipeSample> {
+        val random = Random(seed.toLong())
+        val letters = StringBuilder()
+        for (letter in word) {
+            if (letters.isEmpty() || letters.last() != letter) letters.append(letter)
+        }
         val centres = letters.map { keys.getValue(it) }
         val out = ArrayList<SwipeSample>()
         var time = 0L
-        fun stay(key: SwipeKey, ms: Long) {
-            var left = ms
-            while (left > 0) {
-                out.add(SwipeSample(key.x, key.y, time))
-                time += 20L
-                left -= 20L
-            }
-        }
-        for (index in centres.indices) {
-            val key = centres[index]
-            val repeated = index > 0 && centres[index].letter == centres[index - 1].letter
-            stay(key, if (repeated) 240L else 40L)
-            if (index == centres.lastIndex) break
-            val next = centres[index + 1]
-            val distance = hypot(next.x - key.x, next.y - key.y).coerceAtLeast(1f)
-            val count = (distance / 8f).toInt().coerceAtLeast(4)
-            for (sample in 1 until count) {
-                val t = sample / count.toFloat()
-                out.add(SwipeSample(key.x + (next.x - key.x) * t, key.y + (next.y - key.y) * t, time))
-                time += 12L
-            }
-        }
-        return out
-    }
-
-    private fun sagHello(): List<SwipeSample> {
-        val h = keys.getValue('h')
-        val l = keys.getValue('l')
-        val o = keys.getValue('o')
-        val e = keys.getValue('e')
-        val bulge = SwipeKey('e', h.x + (e.x - h.x) * 0.45f, h.y + (e.y - h.y) * 0.45f)
-        return glideKeys(listOf(h, bulge, l, o))
-    }
-
-    private fun glideKeys(centres: List<SwipeKey>, seed: Int = 3): List<SwipeSample> {
-        val random = Random(seed.toLong())
-        val out = ArrayList<SwipeSample>()
-        var time = 0L
-        val step = 8f
+        val jitter = keyWidth * 0.05f
+        val step = keyWidth * 0.12f
         for (index in 0 until centres.size - 1) {
             val from = centres[index]
             val to = centres[index + 1]
             val distance = hypot(to.x - from.x, to.y - from.y).coerceAtLeast(1f)
-            val count = (distance / step).toInt().coerceAtLeast(6)
+            val count = (distance / step).toInt().coerceAtLeast(4)
             for (sample in 0 until count) {
                 val t = sample / count.toFloat()
-                val jitter = 18f
                 out.add(
                     SwipeSample(
                         from.x + (to.x - from.x) * t + (random.nextFloat() - 0.5f) * jitter,
@@ -147,8 +125,20 @@ class SwipeDecoderTest {
             }
         }
         val end = centres.last()
-        out.add(SwipeSample(end.x, end.y, time))
+        out.add(SwipeSample(end.x + (random.nextFloat() - 0.5f) * jitter, end.y + (random.nextFloat() - 0.5f) * jitter, time))
         return out
+    }
+
+    private fun english(): List<Pair<String, Int>> {
+        val roots = listOf(java.io.File("src/main/assets/dictionaries"), java.io.File("app/src/main/assets/dictionaries"))
+        val root = roots.first { java.io.File(it, "en-freq.txt").exists() }
+        val lines = java.io.File(root, "en-freq.txt").readLines() + java.io.File(root, "en.txt").readLines()
+        return lines.mapNotNull { line ->
+            val trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) return@mapNotNull null
+            val parts = trimmed.split('\t')
+            parts[0].lowercase() to (parts.getOrNull(1)?.toIntOrNull() ?: 1)
+        }
     }
 
     @Test

@@ -439,18 +439,8 @@ class KeyboardView @JvmOverloads constructor(
         cap: Float,
         index: Int,
     ) {
-        val weight = row.sumOf { it.weight.toDouble() }.toFloat().coerceAtLeast(1f)
-        val inner = (right - left - gap * (row.size - 1)).coerceAtLeast(1f)
-        val widths = row.map { key ->
-            val raw = inner * (key.weight / weight)
-            if (key.role == KeySpec.Role.LETTER) min(raw, cap) else raw
-        }
-        val used = widths.sum() + gap * (row.size - 1).coerceAtLeast(0)
-        var x = left + ((right - left - used) / 2f).coerceAtLeast(0f)
-        row.forEachIndexed { keyIndex, key ->
-            val w = widths[keyIndex]
-            placed.add(Placed(key, RectF(x, y, x + w, y + rowH), index))
-            x += w + gap
+        KeyBoxes.place(row, left, right, y, rowH, gap, cap).forEachIndexed { keyIndex, box ->
+            placed.add(Placed(row[keyIndex], RectF(box.left, box.top, box.right, box.bottom), index))
         }
     }
 

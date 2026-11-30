@@ -114,8 +114,9 @@ ashanti	20
 asantehene	18
 otumfuo	18
 otumfour	12
-akwaaba	22
-medaase	16
+# Everyday greetings on this keyboard, so a glide can prefer them to a lookalike English word.
+akwaaba	40000
+medaase	40000
 sorry	18
 welcome	16
 king	14
