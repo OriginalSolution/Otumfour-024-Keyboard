@@ -48,7 +48,7 @@ class BoardController(
         fun insertGif(hit: GifHit)
         fun insertSticker(id: String)
         fun phrases(): List<String>
-        fun savePhrases(phrases: List<String>)
+        fun openPhrases()
         fun showStatus(message: String)
         fun keysVisible(visible: Boolean)
         fun languageLabel(): String
@@ -377,22 +377,14 @@ class BoardController(
         val scroll = ScrollView(context)
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         if (stickerPack == "Adinkra") {
-            Adinkra.all.chunked(4).forEach { lineOf ->
-                val line = row()
-                lineOf.forEach { symbol ->
-                    val image = ImageView(context).apply {
-                        setImageBitmap(Adinkra.bitmap(context, symbol.id, dp(72), adinkraOnBlack))
-                        contentDescription = symbol.name
-                        setOnClickListener { bridge.insertSticker(if (adinkraOnBlack) symbol.id + "#black" else symbol.id) }
-                        setOnLongClickListener {
-                            bridge.showStatus(symbol.name + " — " + symbol.meaning)
-                            true
-                        }
-                    }
-                    line.addView(image, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginEnd = dp(6) })
-                }
-                column.addView(line)
+            val bind = {
+                val width = scroll.width - scroll.paddingLeft - scroll.paddingRight
+                if (width > 0) bindAdinkraGrid(column, width)
             }
+            scroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) bind()
+            }
+            scroll.post { bind() }
         } else {
             val line = row()
             StickerArt.all.filter { it.pack == "Kente" }.forEach { sticker ->
@@ -410,14 +402,45 @@ class BoardController(
         panel.addView(bottomBar())
     }
 
+    private fun bindAdinkraGrid(grid: LinearLayout, width: Int) {
+        val columns = EmojiGrid.columns(width, dp(72))
+        val cell = width / columns
+        grid.removeAllViews()
+        Adinkra.all.chunked(columns).forEach { lineOf ->
+            val line = row().apply { gravity = Gravity.CENTER }
+            lineOf.forEach { symbol ->
+                val image = ImageView(context).apply {
+                    setImageBitmap(Adinkra.bitmap(context, symbol.id, cell, adinkraOnBlack))
+                    contentDescription = symbol.name
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    setOnClickListener { bridge.insertSticker(if (adinkraOnBlack) symbol.id + "#black" else symbol.id) }
+                    setOnLongClickListener {
+                        bridge.showStatus(symbol.name + " — " + symbol.meaning)
+                        true
+                    }
+                }
+                line.addView(image, LinearLayout.LayoutParams(cell, cell))
+            }
+            val params = if (lineOf.size == columns) {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            } else {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                }
+            }
+            grid.addView(line, params)
+        }
+    }
+
     private fun showPhrases() {
         openPanel()
+        panel.setBackgroundColor(Color.parseColor("#14120E"))
         panel.removeAllViews()
         panel.addView(header("Phrases", "Kept on this phone"))
         val scroll = ScrollView(context)
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         bridge.phrases().forEach { phrase ->
-            column.addView(pill(phrase) {
+            column.addView(phraseChip(phrase) {
                 bridge.commit(if (phrase.endsWith(" ") || phrase.endsWith("?") || phrase.endsWith("!")) phrase else "$phrase ")
                 closePanel()
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -426,59 +449,11 @@ class BoardController(
         }
         scroll.addView(column)
         panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        panel.addView(pill("Edit") { showPhraseEditor() }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        panel.addView(phraseChip("Edit") {
+            closePanel()
+            bridge.openPhrases()
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         panel.addView(bottomBar())
-    }
-
-    private fun showPhraseEditor() {
-        openPanel()
-        panel.removeAllViews()
-        panel.addView(header("Edit phrases", "Add, remove, or move"))
-        val field = android.widget.EditText(context).apply {
-            hint = "New phrase"
-            setTextColor(Color.parseColor("#F6F1E4"))
-            setHintTextColor(Color.parseColor("#B7AB96"))
-        }
-        panel.addView(field)
-        val phrases = bridge.phrases().toMutableList()
-        val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        fun reload() {
-            bridge.savePhrases(phrases)
-            showPhraseEditor()
-            field.requestFocus()
-        }
-        panel.addView(pill("Add") {
-            val text = field.text?.toString()?.trim().orEmpty()
-            if (text.isNotEmpty()) {
-                phrases.add(text)
-                reload()
-            }
-        })
-        phrases.forEachIndexed { index, phrase ->
-            val line = row()
-            line.addView(label(phrase), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            line.addView(pill("Up") {
-                if (index > 0) {
-                    val item = phrases.removeAt(index)
-                    phrases.add(index - 1, item)
-                    reload()
-                }
-            })
-            line.addView(pill("Down") {
-                if (index < phrases.lastIndex) {
-                    val item = phrases.removeAt(index)
-                    phrases.add(index + 1, item)
-                    reload()
-                }
-            })
-            line.addView(pill("Remove") {
-                phrases.removeAt(index)
-                reload()
-            })
-            list.addView(line)
-        }
-        panel.addView(ScrollView(context).apply { addView(list) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        panel.addView(pill("Done") { showPhrases() })
     }
 
     private fun showEmoticons() {
@@ -590,6 +565,7 @@ class BoardController(
     }
 
     private fun openPanel() {
+        panel.setBackgroundColor(Color.TRANSPARENT)
         panel.visibility = View.VISIBLE
         bridge.keysVisible(false)
     }
@@ -626,6 +602,23 @@ class BoardController(
 
     private fun pill(text: String, onClick: () -> Unit): Button = iconButton(text, onClick).apply {
         textSize = 14f
+    }
+
+    /** Gold lettering on a dark chip, so a photo behind the keys cannot hide the phrase. */
+    private fun phraseChip(text: String, onClick: () -> Unit): TextView = TextView(context).apply {
+        this.text = text
+        textSize = 16f
+        setTextColor(Color.parseColor("#E8C46A"))
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = dp(44)
+        setPadding(dp(14), dp(10), dp(14), dp(10))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(18).toFloat()
+            setColor(Color.parseColor("#2A2418"))
+            setStroke(dp(1).coerceAtLeast(1), Color.parseColor("#E8C46A"))
+        }
+        setOnClickListener { onClick() }
+        contentDescription = text
     }
 
     private fun label(text: String) = TextView(context).apply {

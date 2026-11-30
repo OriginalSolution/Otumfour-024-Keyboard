@@ -40,6 +40,118 @@ class SwipeDecoderTest {
     private val known = words.map { it.first }.toSet()
 
     @Test
+    fun doubledLettersBeatShortLookalikesInTheEnglishList() {
+        val lexicon = english()
+        val cases = listOf(
+            "helo" to "hello",
+            "hello" to "hello",
+            "god" to "good",
+            "good" to "good",
+            "se" to "see",
+            "see" to "see",
+            "wil" to "will",
+            "will" to "will",
+            "al" to "all",
+            "all" to "all",
+            "letr" to "letter",
+            "letter" to "letter",
+            "cofe" to "coffee",
+            "coffee" to "coffee",
+        )
+        val misses = ArrayList<String>()
+        for ((path, want) in cases) {
+            val ranked = SwipeDecoder.rank(glide(path), keyList, 100f, lexicon, limit = 5)
+            if (ranked.firstOrNull() != want) misses.add("$path -> ${ranked.joinToString()}")
+        }
+        val dwelled = SwipeDecoder.rank(dwell("helo"), keyList, 100f, lexicon, limit = 5)
+        if (dwelled.firstOrNull() != "hello" || "ho" == dwelled.firstOrNull()) {
+            misses.add("dwell helo -> ${dwelled.joinToString()}")
+        }
+        val sag = SwipeDecoder.rank(sagHello(), keyList, 100f, lexicon, limit = 5)
+        if (sag.firstOrNull() != "hello") misses.add("sag -> ${sag.joinToString()}")
+        assertTrue(misses.joinToString(" | "), misses.isEmpty())
+    }
+
+    private fun english(): List<Pair<String, Int>> {
+        val file = listOf(
+            java.io.File("src/main/assets/dictionaries/en-freq.txt"),
+            java.io.File("app/src/main/assets/dictionaries/en-freq.txt"),
+        ).first { it.exists() }
+        return file.readLines().mapNotNull { line ->
+            val trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) return@mapNotNull null
+            val parts = trimmed.split('\t')
+            parts[0].lowercase() to (parts.getOrNull(1)?.toIntOrNull() ?: 1)
+        }
+    }
+
+    private fun dwell(letters: String): List<SwipeSample> {
+        val centres = letters.map { keys.getValue(it) }
+        val out = ArrayList<SwipeSample>()
+        var time = 0L
+        fun stay(key: SwipeKey, ms: Long) {
+            var left = ms
+            while (left > 0) {
+                out.add(SwipeSample(key.x, key.y, time))
+                time += 20L
+                left -= 20L
+            }
+        }
+        for (index in centres.indices) {
+            val key = centres[index]
+            val repeated = index > 0 && centres[index].letter == centres[index - 1].letter
+            stay(key, if (repeated) 240L else 40L)
+            if (index == centres.lastIndex) break
+            val next = centres[index + 1]
+            val distance = hypot(next.x - key.x, next.y - key.y).coerceAtLeast(1f)
+            val count = (distance / 8f).toInt().coerceAtLeast(4)
+            for (sample in 1 until count) {
+                val t = sample / count.toFloat()
+                out.add(SwipeSample(key.x + (next.x - key.x) * t, key.y + (next.y - key.y) * t, time))
+                time += 12L
+            }
+        }
+        return out
+    }
+
+    private fun sagHello(): List<SwipeSample> {
+        val h = keys.getValue('h')
+        val l = keys.getValue('l')
+        val o = keys.getValue('o')
+        val e = keys.getValue('e')
+        val bulge = SwipeKey('e', h.x + (e.x - h.x) * 0.45f, h.y + (e.y - h.y) * 0.45f)
+        return glideKeys(listOf(h, bulge, l, o))
+    }
+
+    private fun glideKeys(centres: List<SwipeKey>, seed: Int = 3): List<SwipeSample> {
+        val random = Random(seed.toLong())
+        val out = ArrayList<SwipeSample>()
+        var time = 0L
+        val step = 8f
+        for (index in 0 until centres.size - 1) {
+            val from = centres[index]
+            val to = centres[index + 1]
+            val distance = hypot(to.x - from.x, to.y - from.y).coerceAtLeast(1f)
+            val count = (distance / step).toInt().coerceAtLeast(6)
+            for (sample in 0 until count) {
+                val t = sample / count.toFloat()
+                val jitter = 18f
+                out.add(
+                    SwipeSample(
+                        from.x + (to.x - from.x) * t + (random.nextFloat() - 0.5f) * jitter,
+                        from.y + (to.y - from.y) * t + (random.nextFloat() - 0.5f) * jitter,
+                        time,
+                    ),
+                )
+                time += 16L
+            }
+        }
+        val end = centres.last()
+        out.add(SwipeSample(end.x, end.y, time))
+        return out
+    }
+
+    @Test
     fun aContinuousHelloPathBeatsFrequentDistractors() {
         assertTop("hello", glide("helo"))
     }
