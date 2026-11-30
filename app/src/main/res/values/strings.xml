@@ -66,8 +66,12 @@
     <string name="typing_haptic_help">A short tap when a key is pressed.</string>
     <string name="typing_sound">Key sound</string>
     <string name="typing_sound_help">The phone’s keyboard click, quietly.</string>
-    <string name="typing_swipe">Swipe typing</string>
-    <string name="typing_swipe_help">Glide from the first letter to the last. Otumfour offers the closest word, and other matches stay above the keys.</string>
+    <string name="typing_swipe">Glide typing</string>
+    <string name="typing_swipe_help">Glide across the letters to type a word. The best match is entered with a space, and other matches stay above the keys. This stays on this phone.</string>
+    <string name="phrases_title">Quick phrases</string>
+    <string name="phrases_help">One tap inserts a phrase. They stay on this phone.</string>
+    <string name="phrases_add">Add phrase</string>
+    <string name="phrases_hint">New phrase</string>
     <string name="typing_key_height">Key height</string>
     <string name="typing_key_height_help">How tall each key is. Normal is a little taller, so taps land more easily.</string>
     <string name="key_height_small">Small</string>
