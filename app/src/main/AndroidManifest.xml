@@ -16,10 +16,9 @@
         android:theme="@style/Theme.O24">
 
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.SplashActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
             android:exported="true"
-            android:launchMode="singleTask"
             android:resizeableActivity="true"
             android:theme="@style/Theme.O24.Starting">
             <intent-filter>
@@ -27,6 +26,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.O24.Starting" />
 
         <activity
             android:name=".ui.OnboardingActivity"

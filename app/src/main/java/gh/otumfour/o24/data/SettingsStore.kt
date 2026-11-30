@@ -28,6 +28,7 @@ data class O24Settings(
     val hand: String = "center",
     val toolbar: String = "",
     val glideTrace: Boolean = false,
+    val splashAnimation: Boolean = true,
 )
 
 class SettingsStore(context: Context) {
@@ -67,6 +68,7 @@ class SettingsStore(context: Context) {
             hand = prefs.getString(KEY_HAND, "center").orEmpty().ifBlank { "center" },
             toolbar = prefs.getString(KEY_TOOLBAR, "").orEmpty(),
             glideTrace = prefs.getBoolean(KEY_GLIDE_TRACE, BuildConfig.DEBUG),
+            splashAnimation = prefs.getBoolean(KEY_SPLASH, true),
         )
     }
 
@@ -127,6 +129,7 @@ class SettingsStore(context: Context) {
             .putString(KEY_HAND, next.hand)
             .putString(KEY_TOOLBAR, next.toolbar)
             .putBoolean(KEY_GLIDE_TRACE, next.glideTrace)
+            .putBoolean(KEY_SPLASH, next.splashAnimation)
             .commit()
     }
 
@@ -161,6 +164,7 @@ class SettingsStore(context: Context) {
         const val KEY_HAND = "hand"
         const val KEY_TOOLBAR = "toolbar"
         const val KEY_GLIDE_TRACE = "glide_trace"
+        const val KEY_SPLASH = "splash_animation"
         const val KEY_ONBOARDED = "onboarded"
         const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         const val KEY_CLOSE_WHEN_ACTIVE = "close_when_active"

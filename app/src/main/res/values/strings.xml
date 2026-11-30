@@ -3,6 +3,9 @@
     <string name="app_name">Otumfour</string>
     <string name="subtype_label">Otumfour</string>
     <string name="space_label">Manhyia</string>
+    <string name="splash_skip">Tap to skip</string>
+    <string name="settings_splash">Splash animation</string>
+    <string name="settings_splash_help">Plays the royal umbrella each time Otumfour opens. This stays on this phone.</string>
     <string name="brand_name">Otumfour</string>
     <string name="brand_line">024 · in honour of the Asantehene</string>
     <string name="history_disclaimer">Summaries are for cultural appreciation.</string>
