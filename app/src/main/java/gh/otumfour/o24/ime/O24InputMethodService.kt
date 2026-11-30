@@ -31,6 +31,7 @@ import gh.otumfour.o24.ai.AiResult
 import gh.otumfour.o24.data.ClipboardHistory
 import gh.otumfour.o24.data.LearnedWords
 import gh.otumfour.o24.data.O24Settings
+import gh.otumfour.o24.data.PhrasesStore
 import gh.otumfour.o24.data.SettingsStore
 import gh.otumfour.o24.lang.KeyboardLanguage
 import gh.otumfour.o24.suggest.Autocorrect
@@ -458,13 +459,37 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             }
         }
         override fun insertSticker(id: String) {
-            val bitmap = StickerArt.bitmap(id, 256)
+            val onBlack = id.endsWith("#black")
+            val symbolId = id.removeSuffix("#black")
+            val symbol = Adinkra.byId(symbolId)
+            val bitmap = if (symbol != null) Adinkra.bitmap(this@O24InputMethodService, symbolId, 512, onBlack) else StickerArt.bitmap(symbolId, 256)
+            val safe = symbolId.replace(Regex("[^a-z0-9-]"), "") + if (onBlack) "-black" else ""
             val dir = java.io.File(cacheDir, "o24-media").apply { mkdirs() }
-            val file = java.io.File(dir, "$id.png")
+            val file = java.io.File(dir, "$safe.png")
             file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             val ic = currentInputConnection
             val inserted = ic != null && MediaInsert.commitFile(this@O24InputMethodService, ic, file, "image/png")
-            if (!inserted) showStatus("This field does not accept stickers.")
+            if (inserted || symbol == null) {
+                if (!inserted) showStatus("This field does not accept stickers.")
+                return
+            }
+            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(symbol.name, symbol.name))
+            val uri = runCatching {
+                androidx.core.content.FileProvider.getUriForFile(this@O24InputMethodService, packageName + ".files", file)
+            }.getOrNull()
+            if (uri != null) {
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("image/png")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { startActivity(Intent.createChooser(send, symbol.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            showStatus("Copied " + symbol.name)
+        }
+        override fun phrases(): List<String> = PhrasesStore(this@O24InputMethodService).all()
+        override fun savePhrases(phrases: List<String>) {
+            PhrasesStore(this@O24InputMethodService).save(phrases)
         }
         override fun showStatus(message: String) = this@O24InputMethodService.showStatus(message)
         override fun keysVisible(visible: Boolean) {
@@ -951,7 +976,11 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     private fun onSwipe(samples: List<SwipeSample>, keys: List<SwipeKey>, keyWidth: Float) {
         if (!settings.swipeTyping || suppressSuggest) return
         val ic = currentInputConnection ?: return
-        val matches = SwipeDecoder.rank(samples, keys, keyWidth, lexicon(settings.language).entries())
+        val learnedPairs = learned.load(settings.language.code).map { (word, count) -> word to count + 40 }
+        val dictionary = (lexicon(settings.language).entries() + learnedPairs)
+            .groupBy { it.first.lowercase() }
+            .map { (word, items) -> word to items.maxOf { it.second } }
+        val matches = SwipeDecoder.rank(samples, keys, keyWidth, dictionary)
         val best = matches.firstOrNull() ?: return
         val pending = currentWord()
         if (pending.isNotEmpty()) ic.deleteSurroundingText(pending.length, 0)

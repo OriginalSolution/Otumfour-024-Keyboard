@@ -47,6 +47,8 @@ class BoardController(
         fun loadGifs(query: String)
         fun insertGif(hit: GifHit)
         fun insertSticker(id: String)
+        fun phrases(): List<String>
+        fun savePhrases(phrases: List<String>)
         fun showStatus(message: String)
         fun keysVisible(visible: Boolean)
         fun languageLabel(): String
@@ -154,6 +156,7 @@ class BoardController(
         when (item) {
             ToolbarItem.GRID -> showMenu()
             ToolbarItem.STICKERS -> showStickers()
+            ToolbarItem.PHRASES -> showPhrases()
             ToolbarItem.GIF -> showGif()
             ToolbarItem.SETTINGS -> bridge.openSettings()
             ToolbarItem.TRANSLATE -> bridge.openTranslate()
@@ -350,16 +353,49 @@ class BoardController(
         grid.addView(scroll)
     }
 
+    private var stickerPack = "Kente"
+    private var adinkraOnBlack = false
+
     private fun showStickers() {
         openPanel()
         panel.removeAllViews()
-        panel.addView(header("Stickers", "Original Kente and Adinkra drawings"))
+        panel.addView(header("Stickers", "Drawn marks. No pictures of people."))
+        val tabs = row()
+        listOf("Kente", "Adinkra").forEach { pack ->
+            tabs.addView(pill(pack) {
+                stickerPack = pack
+                showStickers()
+            }, gap())
+        }
+        if (stickerPack == "Adinkra") {
+            tabs.addView(pill(if (adinkraOnBlack) "Gold" else "On black") {
+                adinkraOnBlack = !adinkraOnBlack
+                showStickers()
+            }, gap())
+        }
+        panel.addView(scroll(tabs))
         val scroll = ScrollView(context)
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        StickerArt.packs().forEach { pack ->
-            column.addView(label(pack))
+        if (stickerPack == "Adinkra") {
+            Adinkra.all.chunked(4).forEach { lineOf ->
+                val line = row()
+                lineOf.forEach { symbol ->
+                    val image = ImageView(context).apply {
+                        setImageBitmap(Adinkra.bitmap(context, symbol.id, dp(72), adinkraOnBlack))
+                        contentDescription = symbol.name
+                        setOnClickListener { bridge.insertSticker(if (adinkraOnBlack) symbol.id + "#black" else symbol.id) }
+                        setOnLongClickListener {
+                            bridge.showStatus(symbol.name + " — " + symbol.meaning)
+                            true
+                        }
+                    }
+                    line.addView(image, LinearLayout.LayoutParams(dp(76), dp(76)).apply { marginEnd = dp(6) })
+                }
+                column.addView(line)
+            }
+        } else {
             val line = row()
-            StickerArt.all.filter { it.pack == pack }.forEach { sticker ->
+            StickerArt.all.filter { it.pack == "Kente" }.forEach { sticker ->
                 val image = ImageView(context).apply {
                     setImageBitmap(StickerArt.bitmap(sticker.id, dp(72)))
                     contentDescription = sticker.title
@@ -372,6 +408,77 @@ class BoardController(
         scroll.addView(column)
         panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         panel.addView(bottomBar())
+    }
+
+    private fun showPhrases() {
+        openPanel()
+        panel.removeAllViews()
+        panel.addView(header("Phrases", "Kept on this phone"))
+        val scroll = ScrollView(context)
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        bridge.phrases().forEach { phrase ->
+            column.addView(pill(phrase) {
+                bridge.commit(if (phrase.endsWith(" ") || phrase.endsWith("?") || phrase.endsWith("!")) phrase else "$phrase ")
+                closePanel()
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(6)
+            })
+        }
+        scroll.addView(column)
+        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        panel.addView(pill("Edit") { showPhraseEditor() }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        panel.addView(bottomBar())
+    }
+
+    private fun showPhraseEditor() {
+        openPanel()
+        panel.removeAllViews()
+        panel.addView(header("Edit phrases", "Add, remove, or move"))
+        val field = android.widget.EditText(context).apply {
+            hint = "New phrase"
+            setTextColor(Color.parseColor("#F6F1E4"))
+            setHintTextColor(Color.parseColor("#B7AB96"))
+        }
+        panel.addView(field)
+        val phrases = bridge.phrases().toMutableList()
+        val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        fun reload() {
+            bridge.savePhrases(phrases)
+            showPhraseEditor()
+            field.requestFocus()
+        }
+        panel.addView(pill("Add") {
+            val text = field.text?.toString()?.trim().orEmpty()
+            if (text.isNotEmpty()) {
+                phrases.add(text)
+                reload()
+            }
+        })
+        phrases.forEachIndexed { index, phrase ->
+            val line = row()
+            line.addView(label(phrase), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            line.addView(pill("Up") {
+                if (index > 0) {
+                    val item = phrases.removeAt(index)
+                    phrases.add(index - 1, item)
+                    reload()
+                }
+            })
+            line.addView(pill("Down") {
+                if (index < phrases.lastIndex) {
+                    val item = phrases.removeAt(index)
+                    phrases.add(index + 1, item)
+                    reload()
+                }
+            })
+            line.addView(pill("Remove") {
+                phrases.removeAt(index)
+                reload()
+            })
+            list.addView(line)
+        }
+        panel.addView(ScrollView(context).apply { addView(list) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        panel.addView(pill("Done") { showPhrases() })
     }
 
     private fun showEmoticons() {

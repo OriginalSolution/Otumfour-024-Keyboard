@@ -4,6 +4,7 @@ package gh.otumfour.o24.ime
 enum class ToolbarItem(val id: String, val label: String) {
     GRID("grid", "Menu"),
     STICKERS("stickers", "Stickers"),
+    PHRASES("phrases", "Phrases"),
     GIF("gif", "GIF"),
     SETTINGS("settings", "Settings"),
     TRANSLATE("translate", "Translate"),

@@ -36,6 +36,7 @@ import gh.otumfour.o24.R
 import gh.otumfour.o24.data.KeyHeight
 import gh.otumfour.o24.data.LearnedWords
 import gh.otumfour.o24.data.LetterSize
+import gh.otumfour.o24.data.PhrasesStore
 import gh.otumfour.o24.data.SettingsStore
 import gh.otumfour.o24.ime.O24InputMethodService
 import gh.otumfour.o24.lang.KeyboardLanguage
@@ -707,6 +708,7 @@ class MainActivity : AppCompatActivity() {
         addView(toggleCard(getString(R.string.typing_swipe), getString(R.string.typing_swipe_help), store.get().swipeTyping) { checked ->
             store.update { it.copy(swipeTyping = checked) }
         })
+        addView(phrasesCard())
         addView(toggleCard(getString(R.string.typing_caps), getString(R.string.typing_caps_help), store.get().autoCapitalise) { checked ->
             store.update { it.copy(autoCapitalise = checked) }
         })
@@ -717,6 +719,84 @@ class MainActivity : AppCompatActivity() {
             store.update { it.copy(keySound = checked) }
         })
         addView(homeCard(getString(R.string.settings_learned), getString(R.string.home_learned_blurb)) { openSection(5) })
+    }
+
+    private fun phrasesCard(): View {
+        val phrases = PhrasesStore(this)
+        val field = android.widget.EditText(this).apply {
+            hint = getString(R.string.phrases_hint)
+            setTextColor(o24Color(O24Color.CREAM))
+            setHintTextColor(o24Color(O24Color.MUTED))
+        }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun paint() {
+            list.removeAllViews()
+            val current = phrases.all().toMutableList()
+            current.forEachIndexed { index, phrase ->
+                val line = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                line.addView(bodyText(this@MainActivity, phrase), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                line.addView(outlineAction("Up") {
+                    if (index > 0) {
+                        val item = current.removeAt(index)
+                        current.add(index - 1, item)
+                        phrases.save(current)
+                        paint()
+                    }
+                })
+                line.addView(outlineAction("Down") {
+                    if (index < current.lastIndex) {
+                        val item = current.removeAt(index)
+                        current.add(index + 1, item)
+                        phrases.save(current)
+                        paint()
+                    }
+                })
+                line.addView(outlineAction("Remove") {
+                    current.removeAt(index)
+                    phrases.save(current)
+                    paint()
+                })
+                list.addView(line)
+            }
+        }
+        paint()
+        return o24Card(this) {
+            addView(sectionLabel(this@MainActivity, getString(R.string.phrases_title)))
+            addView(mutedText(this@MainActivity, getString(R.string.phrases_help)))
+            addView(field)
+            addView(goldAction(getString(R.string.phrases_add)) {
+                val text = field.text?.toString()?.trim().orEmpty()
+                if (text.isNotEmpty()) {
+                    phrases.save(phrases.all() + text)
+                    field.setText("")
+                    paint()
+                }
+            })
+            addView(list)
+        }
+    }
+
+    private fun outlineAction(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        setTextColor(o24Color(O24Color.GOLD))
+        textSize = 13f
+        setPadding(dp(8), dp(6), dp(8), dp(6))
+        setOnClickListener { onClick() }
+    }
+
+    private fun goldAction(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = label
+        setTextColor(o24Color(O24Color.INK))
+        textSize = 15f
+        setPadding(dp(16), dp(10), dp(16), dp(10))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(18).toFloat()
+            setColor(o24Color(O24Color.GOLD))
+        }
+        setOnClickListener { onClick() }
     }
 
     private fun choiceCard(

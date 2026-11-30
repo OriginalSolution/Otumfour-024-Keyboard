@@ -551,14 +551,15 @@ class KeyboardView @JvmOverloads constructor(
         for (sample in trail.drop(1)) trailPath.lineTo(sample.x, sample.y)
         val last = trail.last()
         val first = trail.first()
+        val gold = colors?.spaceLabel ?: Color.parseColor("#E8C46A")
         trailPaint.strokeWidth = dp(16f)
         trailPaint.shader = null
-        trailPaint.color = Color.argb((70 * alpha).toInt(), 225, 29, 46)
+        trailPaint.color = Color.argb((70 * alpha).toInt(), Color.red(gold), Color.green(gold), Color.blue(gold))
         canvas.drawPath(trailPath, trailPaint)
         trailPaint.strokeWidth = dp(5.5f)
         trailPaint.shader = LinearGradient(
             first.x, first.y, last.x, last.y,
-            intArrayOf(Color.parseColor("#FF4D5A"), Color.parseColor("#FFB703"), Color.parseColor("#F0C94A")),
+            intArrayOf(gold, Color.parseColor("#F6E7B4"), gold),
             floatArrayOf(0f, 0.55f, 1f),
             Shader.TileMode.CLAMP,
         )

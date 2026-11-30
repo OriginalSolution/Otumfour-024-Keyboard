@@ -94,7 +94,9 @@ jobs:
 
             ## Features
             - QWERTY, shift and caps, numbers and symbols, emoji, backspace, and enter
-            - Swipe typing, with a red-to-gold trail. Autocorrect on space, undone by the next backspace
+            - Glide typing, with a gold trail that follows the theme. The dictionary and words learned on this phone stay on the device. Autocorrect on space, undone by the next backspace
+            - Quick phrases, kept on this phone, inserted with one tap
+            - Adinkra symbols in the Stickers panel, drawn in gold, inserted as image stickers
             - Night and Day, the ten drawn themes, and four photograph themes. Otumfuo Osei Tutu II is the default, and the gear button opens the photo thumbnails
             - Spacebar labelled Manhyia. The app name stays Otumfour
             - One full-width keyboard on every screen, including an unfolded fold, with one spacebar
