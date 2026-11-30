@@ -35,6 +35,7 @@ import gh.otumfour.o24.data.PhrasesStore
 import gh.otumfour.o24.data.SettingsStore
 import gh.otumfour.o24.lang.KeyboardLanguage
 import gh.otumfour.o24.suggest.Autocorrect
+import gh.otumfour.o24.suggest.GlideWords
 import gh.otumfour.o24.suggest.Lexicon
 import gh.otumfour.o24.suggest.Suggestion
 import gh.otumfour.o24.suggest.SwipeDecoder
@@ -975,7 +976,9 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         if (!settings.swipeTyping || suppressSuggest) return
         val ic = currentInputConnection ?: return
         val learnedPairs = learned.load(settings.language.code).map { (word, count) -> word to count + 40 }
-        val dictionary = (lexicon(settings.language).entries() + learnedPairs)
+        val listed = GlideWords.sources(settings.language, settings.enabledLanguages)
+            .flatMap { lexicon(it).entries() }
+        val dictionary = (listed + learnedPairs)
             .groupBy { it.first.lowercase() }
             .map { (word, items) -> word to items.maxOf { it.second } }
         val matches = SwipeDecoder.rank(samples, keys, keyWidth, dictionary)

@@ -11,8 +11,8 @@ android {
         applicationId = "gh.otumfour.o24"
         minSdk = 24
         targetSdk = 36
-        versionCode = 25
-        versionName = "1.0.24"
+        versionCode = 26
+        versionName = "1.0.25"
         buildConfigField("String", "O24_AI_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/o24-ai\"")
         buildConfigField("String", "O24_GIF_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/o24-gif\"")
         // Public Supabase anon key for the O24 AI proxy. The OpenAI key stays on the server.
@@ -63,6 +63,7 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -75,4 +76,5 @@ dependencies {
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

@@ -368,6 +368,10 @@ class BoardController(
             tabs.addView(pill(pack) {
                 stickerPack = pack
                 showStickers()
+            }.apply {
+                isClickable = true
+                isFocusable = true
+                minimumWidth = dp(64)
             }, gap())
         }
         if (stickerPack == "Adinkra") {
@@ -376,18 +380,32 @@ class BoardController(
                 showStickers()
             }, gap())
         }
-        panel.addView(scroll(tabs))
-        val scroll = ScrollView(context)
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        panel.addView(tabs)
+        val frame = android.widget.FrameLayout(context).apply {
+            clipChildren = true
+            clipToPadding = true
+        }
+        val scroll = ScrollView(context).apply {
+            isFillViewport = false
+            isVerticalScrollBarEnabled = true
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(12))
+        }
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            tag = stickerPack
+        }
         if (stickerPack == "Adinkra") {
-            val bind = {
-                val width = scroll.width - scroll.paddingLeft - scroll.paddingRight
-                if (width > 0) bindAdinkraGrid(column, width)
+            fun bind(width: Int) {
+                val inner = width - frame.paddingLeft - frame.paddingRight
+                if (inner > 0) bindAdinkraGrid(column, inner)
             }
-            scroll.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
-                if (right - left != oldRight - oldLeft) bind()
+            frame.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+                if (right - left != oldRight - oldLeft) bind(right - left)
             }
-            scroll.post { bind() }
+            val fallback = panel.width.takeIf { it > 0 }
+                ?: context.resources.displayMetrics.widthPixels
+            frame.post { bind(frame.width.takeIf { it > 0 } ?: frame.measuredWidth.takeIf { it > 0 } ?: fallback) }
         } else {
             val line = row()
             StickerArt.all.filter { it.pack == "Kente" }.forEach { sticker ->
@@ -400,9 +418,17 @@ class BoardController(
             }
             column.addView(scrollWrap(line))
         }
-        scroll.addView(column)
-        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        scroll.addView(
+            column,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+        )
+        frame.addView(scroll, android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+        ))
+        panel.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         panel.addView(bottomBar())
+        tabs.bringToFront()
     }
 
     private fun bindAdinkraGrid(grid: LinearLayout, width: Int) {
@@ -413,8 +439,8 @@ class BoardController(
             val line = row().apply { gravity = Gravity.CENTER }
             lineOf.forEach { symbol ->
                 val image = ImageView(context).apply {
-                    setImageBitmap(Adinkra.bitmap(context, symbol.id, cell, adinkraOnBlack))
                     contentDescription = symbol.name
+                    setImageBitmap(runCatching { Adinkra.bitmap(context, symbol.id, cell, adinkraOnBlack) }.getOrNull())
                     scaleType = ImageView.ScaleType.FIT_CENTER
                     setOnClickListener { bridge.insertSticker(if (adinkraOnBlack) symbol.id + "#black" else symbol.id) }
                     setOnLongClickListener {
@@ -446,12 +472,19 @@ class BoardController(
             bridge.openPhrases()
         })
         panel.addView(head)
+        val frame = android.widget.FrameLayout(context).apply {
+            clipChildren = true
+            clipToPadding = true
+        }
         val scroll = ScrollView(context).apply {
             isFillViewport = false
             isVerticalScrollBarEnabled = true
-            clipToPadding = true
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(28))
         }
-        val flow = ChipFlow(context)
+        val flow = ChipFlow(context).apply {
+            setPadding(0, dp(4), 0, dp(20))
+        }
         bridge.phrases().forEach { phrase ->
             flow.addView(phraseChip(phrase) {
                 bridge.commit(if (phrase.endsWith(" ") || phrase.endsWith("?") || phrase.endsWith("!")) phrase else "$phrase ")
@@ -462,7 +495,11 @@ class BoardController(
             flow,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
         )
-        panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        frame.addView(scroll, android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+        ))
+        panel.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         panel.addView(bottomBar())
     }
 
