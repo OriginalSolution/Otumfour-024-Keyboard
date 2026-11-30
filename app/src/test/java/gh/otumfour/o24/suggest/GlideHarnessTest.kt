@@ -15,8 +15,9 @@ import kotlin.math.sin
 
 /**
  * Replays the strokes the emulator QA sends, on the real key geometry.
- * Straight key-centre segments are sampled every 16ms with a 300ms start dwell.
- * Curved strokes fillet the corners the way a finger does.
+ * Straight key-centre segments use 12 MOVE samples at 16ms, the same shape as
+ * `adb input motionevent`. Curved strokes fillet the corners the way a finger does.
+ * Accuracy is exact top-1, not the most frequent word of the same letter shape.
  */
 class GlideHarnessTest {
     @Test
@@ -41,9 +42,36 @@ class GlideHarnessTest {
             }
             scores.add(name to combined)
         }
+        val qa = listOf(
+            "will", "coffee", "and", "akwaaba", "medaase", "that", "this", "from",
+            "little", "school", "maakye", "ayekoo", "hello", "good", "the", "see", "all", "letter",
+            "make", "come",
+        )
+        val qaMiss = ArrayList<String>()
+        val foldMiss = ArrayList<String>()
+        for ((label, board, into) in listOf(
+            Triple("phone", phone, qaMiss),
+            Triple("fold", fold, foldMiss),
+        )) {
+            val byLetter = board.keys.associateBy { it.letter }
+            for (word in qa) {
+                val path = straightPath(word, byLetter)
+                val top = SwipeDecoder.rank(path, board.keys, board.keyWidth, lexicon, limit = 3)
+                if (top.firstOrNull() != word) into.add("$label $word->${top.joinToString("/")}")
+            }
+        }
+        report.appendLine(
+            "phone QA straight ${qa.size - qaMiss.size}/${qa.size}" +
+                if (qaMiss.isEmpty()) "" else "  " + qaMiss.joinToString(),
+        )
+        report.appendLine(
+            "fold QA straight ${qa.size - foldMiss.size}/${qa.size}" +
+                if (foldMiss.isEmpty()) "" else "  " + foldMiss.joinToString(),
+        )
         val text = report.toString()
         File("/tmp/glide-accuracy.txt").writeText(text)
         println(text)
+        assertTrue(qaMiss.joinToString(), qaMiss.isEmpty())
         scores.forEach { (name, score) ->
             assertTrue("$name ${fmt(score)}\n$text", score >= 0.95)
         }
@@ -57,10 +85,9 @@ class GlideHarnessTest {
         val misses = ArrayList<String>()
         for (word in words) {
             if (word.any { it !in byLetter }) continue
-            val path = if (curved) curvedPath(word, byLetter, board.keyWidth) else straightPath(word, byLetter, board.keyWidth)
+            val path = if (curved) curvedPath(word, byLetter, board.keyWidth) else straightPath(word, byLetter)
             val ranked = SwipeDecoder.rank(path, board.keys, board.keyWidth, lexicon, limit = 3)
-            val expected = champion(word, lexicon)
-            if (ranked.firstOrNull() == expected) hits++ else misses.add("$word->${ranked.firstOrNull() ?: "-"}")
+            if (ranked.firstOrNull() == word) hits++ else misses.add("$word->${ranked.firstOrNull() ?: "-"}")
         }
         return Result(hits, words.count { word -> word.all { it in byLetter } }, misses)
     }
@@ -69,28 +96,24 @@ class GlideHarnessTest {
 
     private fun fmt(value: Double): String = "${"%.1f".format(value * 100)}%"
 
-    /** adb motionevent: still on the first key, then straight lines through the centres. */
-    private fun straightPath(word: String, keys: Map<Char, SwipeKey>, keyWidth: Float): List<SwipeSample> {
+    /**
+     * The emulator sends `input motionevent` DOWN, then about 12 MOVE samples
+     * along each straight key-centre segment, 16ms apart, then UP on the last centre.
+     */
+    private fun straightPath(word: String, keys: Map<Char, SwipeKey>): List<SwipeSample> {
         val centres = route(word, keys)
         val out = ArrayList<SwipeSample>()
         var time = 0L
         val start = centres.first()
-        var dwell = 0
-        while (dwell <= 300) {
-            out.add(SwipeSample(start.x, start.y, time))
-            time += 16
-            dwell += 16
-        }
-        val step = (keyWidth * 0.42f).coerceAtLeast(12f)
+        out.add(SwipeSample(start.x, start.y, time))
+        val movesPerSegment = 12
         for (index in 0 until centres.size - 1) {
             val from = centres[index]
             val to = centres[index + 1]
-            val distance = hypot(to.x - from.x, to.y - from.y).coerceAtLeast(1f)
-            val count = (distance / step).toInt().coerceAtLeast(1)
-            for (sample in 1..count) {
-                val t = sample / count.toFloat()
-                out.add(SwipeSample(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, time))
+            for (sample in 1..movesPerSegment) {
                 time += 16
+                val t = sample / movesPerSegment.toFloat()
+                out.add(SwipeSample(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, time))
             }
         }
         return out
@@ -142,24 +165,6 @@ class GlideHarnessTest {
     private fun lerp(from: Pair<Float, Float>, to: Pair<Float, Float>, t: Float): Pair<Float, Float> =
         from.first + (to.first - from.first) * t to from.second + (to.second - from.second) * t
 
-    /** Doubles add no travel, so "too" and "to" are the same gesture. The frequent spelling wins. */
-    private fun champion(word: String, lexicon: List<Pair<String, Int>>): String {
-        val shape = collapse(word)
-        return lexicon
-            .filter { collapse(it.first) == shape }
-            .maxByOrNull { it.second }
-            ?.first
-            ?: word
-    }
-
-    private fun collapse(word: String): String {
-        val out = StringBuilder()
-        for (letter in word) {
-            if (out.isEmpty() || out.last() != letter) out.append(letter)
-        }
-        return out.toString()
-    }
-
     private fun route(word: String, keys: Map<Char, SwipeKey>): List<SwipeKey> {
         val letters = StringBuilder()
         for (letter in word) {
@@ -179,8 +184,12 @@ class GlideHarnessTest {
             widthDp < 360 -> 48f * density
             else -> 64f * density
         }
-        val rowH = KeyMetrics.rowHeightDp(KeyHeight.NORMAL, widthDp, widthDp < 360) * density
+        val preferred = KeyMetrics.rowHeightDp(KeyHeight.NORMAL, widthDp, widthDp < 360) * density
         val rows = KeyboardModel.rows(BoardPage.LETTERS, KeyboardLanguage.ENGLISH, ShiftState.OFF, "Enter", "Manhyia")
+        // Same height KeyboardView.onMeasure asks for, then the same shrink layoutJoined applies.
+        val viewHeight = preferred * rows.size + 10f * density
+        val usable = viewHeight - pad * 2 - gap * (rows.size - 1)
+        val rowH = (usable / rows.size).coerceAtMost(preferred)
         val keys = ArrayList<SwipeKey>()
         val widths = ArrayList<Float>()
         rows.forEachIndexed { index, row ->

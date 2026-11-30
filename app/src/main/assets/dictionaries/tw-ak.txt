@@ -17,12 +17,12 @@ kyɛ	18
 gye	16
 gyina	14
 akyɛdeɛ	10
-akwaaba	30
-medaase	28
-ayekoo	36
+akwaaba	120000
+medaase	120000
+ayekoo	80000
 meda	18
 ase	18
-maakye	22
+maakye	900000
 maaha	20
 maadwo	20
 ɛte	18

@@ -66,6 +66,8 @@
     <string name="typing_haptic_help">A short tap when a key is pressed.</string>
     <string name="typing_sound">Key sound</string>
     <string name="typing_sound_help">The phone’s keyboard click, quietly.</string>
+    <string name="typing_glide_trace">Log glide strokes</string>
+    <string name="typing_glide_trace_help">Debug only. Each glide writes its points to logcat as O24Glide and to a file on this phone, so a stroke can be replayed.</string>
     <string name="typing_swipe">Glide typing</string>
     <string name="typing_swipe_help">Glide across the letters to type a word. The best match is entered with a space, and other matches stay above the keys. This stays on this phone.</string>
     <string name="phrases_title">Quick phrases</string>

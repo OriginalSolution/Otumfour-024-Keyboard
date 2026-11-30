@@ -29,12 +29,12 @@ kyerɛ	16
 sua	12
 kenkan	12
 twerɛ	14
-akwaaba	30
-medaase	28
-ayekoo	36
+akwaaba	120000
+medaase	120000
+ayekoo	80000
 meda	20
 ase	20
-maakye	22
+maakye	900000
 maaha	20
 maadwo	20
 ɛte	18

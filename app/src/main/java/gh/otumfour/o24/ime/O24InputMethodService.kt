@@ -990,6 +990,42 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         finishWord()
     }
 
+    /** Debug strokes: logcat tag O24Glide, and the same text in filesDir/o24-glide.txt. */
+    private fun traceGlide(
+        samples: List<SwipeSample>,
+        keys: List<SwipeKey>,
+        keyWidth: Float,
+        matches: List<String>,
+        best: String?,
+    ) {
+        if (!settings.glideTrace) return
+        val location = IntArray(2)
+        keyboard?.getLocationOnScreen(location)
+        val header = "best=${best ?: "-"} alts=${matches.take(5).joinToString(",")} points=${samples.size} " +
+            "keyWidth=${"%.1f".format(keyWidth)} origin=${location[0]},${location[1]} " +
+            "view=${keyboard?.width ?: 0}x${keyboard?.height ?: 0}"
+        Log.i("O24Glide", header)
+        val body = buildString {
+            append(header).append('\n')
+            samples.forEach { sample ->
+                val point = "p ${"%.1f".format(sample.x)} ${"%.1f".format(sample.y)} ${sample.time}"
+                Log.i("O24Glide", point)
+                append(point).append('\n')
+            }
+            keys.forEach { key ->
+                val centre = "k ${key.letter} ${"%.1f".format(key.x)} ${"%.1f".format(key.y)}"
+                Log.i("O24Glide", centre)
+                append(centre).append('\n')
+            }
+            append('\n')
+        }
+        runCatching {
+            val file = java.io.File(filesDir, "o24-glide.txt")
+            if (file.length() > 200_000) file.writeText("")
+            file.appendText(body)
+        }.onFailure { Log.w("O24Glide", "could not write o24-glide.txt", it) }
+    }
+
     private fun onSwipe(samples: List<SwipeSample>, keys: List<SwipeKey>, keyWidth: Float) {
         if (!settings.swipeTyping || suppressSuggest) return
         val ic = currentInputConnection ?: return
@@ -1000,7 +1036,9 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             .groupBy { it.first.lowercase() }
             .map { (word, items) -> word to items.maxOf { it.second } }
         val matches = SwipeDecoder.rank(samples, keys, keyWidth, dictionary)
-        val best = matches.firstOrNull() ?: return
+        val best = matches.firstOrNull()
+        traceGlide(samples, keys, keyWidth, matches, best)
+        if (best == null) return
         val pending = currentWord()
         if (pending.isNotEmpty()) ic.deleteSurroundingText(pending.length, 0)
         val written = when (shift) {

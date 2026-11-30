@@ -22,11 +22,11 @@ object SwipeDecoder {
     private const val NEIGHBOR_RADIUS = 1.35f
     /** A letter counts as passed through when the stroke comes this close to its key. */
     private const val PASS_RADIUS = 1.85f
-    private const val DTW_WEIGHT = 2.05
+    private const val DTW_WEIGHT = 2.85
     private const val END_WEIGHT = 1.9
-    private const val FREQUENCY_WEIGHT = 0.22
+    private const val FREQUENCY_WEIGHT = 0.18
     /** Penalise a word whose ideal path is much shorter than the finger path. */
-    private const val LENGTH_WEIGHT = 3.1
+    private const val LENGTH_WEIGHT = 3.4
     private const val SHORT_PATH_RATIO = 1.12
 
     fun trace(samples: List<SwipeSample>, keys: List<SwipeKey>, keyWidth: Float): String {

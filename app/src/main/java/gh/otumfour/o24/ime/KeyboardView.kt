@@ -63,7 +63,13 @@ class KeyboardView @JvmOverloads constructor(
     var rows: List<List<KeySpec>> = emptyList()
         set(value) {
             field = value
-            layoutKeys()
+            if (width > 0 && height > 0) {
+                layoutKeys()
+            } else {
+                post {
+                    if (width > 0 && height > 0) layoutKeys()
+                }
+            }
             requestLayout()
             invalidate()
         }
@@ -273,6 +279,7 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (placed.isEmpty() && width > 0 && height > 0 && rows.isNotEmpty()) layoutKeys()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val item = hitPlaced(event.x, event.y) ?: return true
@@ -309,7 +316,7 @@ class KeyboardView @JvmOverloads constructor(
                 lastX = event.x
                 lastY = event.y
                 val travel = hypot(event.x - downX, event.y - downY)
-                if (swipeEnabled) trail.add(SwipeSample(event.x, event.y, event.eventTime))
+                if (swipeEnabled && pressed != null) appendTrail(event)
                 val key = pressed?.key
                 val letter = key?.value?.length == 1 && key.value[0].isLetter()
                 if (swipeEnabled && letter && SwipeGesture.suppressLongPress(travel, resources.displayMetrics.density)) {
@@ -334,9 +341,18 @@ class KeyboardView @JvmOverloads constructor(
                 handler.removeCallbacks(repeatRunnable)
                 hidePreview()
                 val key = pressed?.key
+                val letter = key?.value?.length == 1 && key.value[0].isLetter()
+                if (swipeEnabled && pressed != null) appendTrail(event)
                 val moved = hypot(event.x - downX, event.y - downY)
-                if (event.actionMasked == MotionEvent.ACTION_UP && swipeEnabled && swiping && trail.size > 1) {
-                    trail.add(SwipeSample(event.x, event.y, event.eventTime))
+                // A gesture that arrives as DOWN then UP, with the path only in the UP
+                // history, never set swiping on MOVE. Still decode it.
+                val glide = event.actionMasked == MotionEvent.ACTION_UP &&
+                    swipeEnabled &&
+                    letter &&
+                    trail.size > 1 &&
+                    (swiping || moved > swipeTravel())
+                if (glide) {
+                    if (longFired) onUndoExtra()
                     tick()
                     onSwipe(trail.toList(), letterKeys(), averageKeyWidth())
                     trailUntil = SystemClock.uptimeMillis() + 300L
@@ -474,6 +490,18 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     private fun swipeTravel(): Float = SwipeGesture.engagePx(averageKeyWidth(), resources.displayMetrics.density)
+
+    /** Keep coalesced MOVE samples. A batched event otherwise jumps and the stroke looks short. */
+    private fun appendTrail(event: MotionEvent) {
+        val history = event.historySize
+        for (index in 0 until history) {
+            trail.add(SwipeSample(event.getHistoricalX(index), event.getHistoricalY(index), event.getHistoricalEventTime(index)))
+        }
+        val last = trail.lastOrNull()
+        if (last == null || last.x != event.x || last.y != event.y) {
+            trail.add(SwipeSample(event.x, event.y, event.eventTime))
+        }
+    }
 
     private fun clearTrail() {
         trail.clear()
