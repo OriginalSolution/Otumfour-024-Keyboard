@@ -149,6 +149,8 @@ class KeyboardView @JvmOverloads constructor(
     private var downY = 0f
     private var swiping = false
     private var swipeHapticSent = false
+    private var firstMoveAt = 0L
+    private var longPressBlocked = false
     private var lastX = 0f
     private var lastY = 0f
     private val trail = ArrayList<SwipeSample>()
@@ -172,20 +174,26 @@ class KeyboardView @JvmOverloads constructor(
         }
     }
 
-    private val longRunnable = Runnable {
-        val item = pressed ?: return@Runnable
+    private val longRunnable = object : Runnable {
+        override fun run() {
+        val item = pressed ?: return
         val key = item.key
         val moved = hypot(lastX - downX, lastY - downY)
-        if (swipeEnabled && SwipeGesture.suppressLongPress(moved, resources.displayMetrics.density)) return@Runnable
+        val density = resources.displayMetrics.density
+        if (longPressBlocked || (swipeEnabled && SwipeGesture.suppressLongPress(moved, density))) return
+        if (swipeEnabled && SwipeGesture.deferLongPress(moved, density, firstMoveAt, SystemClock.uptimeMillis())) {
+            handler.postDelayed(this, SwipeGesture.MOVE_GRACE_MS)
+            return
+        }
         if (key.alternate == "lang") {
             longFired = true
             handler.removeCallbacks(repeatRunnable)
             performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             onAlternate(key)
-            return@Runnable
+            return
         }
         val choices = key.choices()
-        if (choices.isEmpty()) return@Runnable
+        if (choices.isEmpty()) return
         longFired = true
         handler.removeCallbacks(repeatRunnable)
         performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -195,6 +203,7 @@ class KeyboardView @JvmOverloads constructor(
             onExtra(typed)
         } else {
             showChoices(item, choices)
+        }
         }
     }
 
@@ -319,8 +328,17 @@ class KeyboardView @JvmOverloads constructor(
                 if (swipeEnabled && pressed != null) appendTrail(event)
                 val key = pressed?.key
                 val letter = key?.value?.length == 1 && key.value[0].isLetter()
-                if (swipeEnabled && letter && SwipeGesture.suppressLongPress(travel, resources.displayMetrics.density)) {
+                val density = resources.displayMetrics.density
+                if (firstMoveAt == 0L && SwipeGesture.movementStarted(travel, density)) {
+                    firstMoveAt = SystemClock.uptimeMillis()
+                }
+                if (swipeEnabled && letter && SwipeGesture.suppressLongPress(travel, density)) {
+                    longPressBlocked = true
                     handler.removeCallbacks(longRunnable)
+                    if (longFired) {
+                        onUndoExtra()
+                        longFired = false
+                    }
                 }
                 if (!swiping && swipeEnabled && letter && travel > swipeTravel()) {
                     swiping = true
@@ -401,6 +419,8 @@ class KeyboardView @JvmOverloads constructor(
         downY = y
         lastX = x
         lastY = y
+        firstMoveAt = 0L
+        longPressBlocked = false
         if (swipeEnabled) {
             trail.clear()
             trailUntil = 0L
@@ -417,7 +437,7 @@ class KeyboardView @JvmOverloads constructor(
             handler.postDelayed(repeatRunnable, 320L)
             tick()
         } else if (key.alternate != null) {
-            handler.postDelayed(longRunnable, 380L)
+            handler.postDelayed(longRunnable, SwipeGesture.LONG_PRESS_MS)
         }
         invalidate()
     }
