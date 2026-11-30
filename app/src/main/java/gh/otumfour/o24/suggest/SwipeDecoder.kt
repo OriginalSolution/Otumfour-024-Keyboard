@@ -21,8 +21,11 @@ object SwipeDecoder {
     private const val NEIGHBOR_RADIUS = 1.35f
     private const val LOCATION_WEIGHT = 2.4
     private const val SHAPE_WEIGHT = 1.1
-    private const val END_WEIGHT = 0.7
+    private const val END_WEIGHT = 2.4
     private const val FREQUENCY_WEIGHT = 0.5
+    /** Penalise a word whose ideal path is much shorter than the finger path. Longer ideals are left alone, so a cut corner does not lose to a prefix. */
+    private const val LENGTH_WEIGHT = 4.2
+    private const val SHORT_PATH_RATIO = 1.08
 
     fun trace(samples: List<SwipeSample>, keys: List<SwipeKey>, keyWidth: Float): String {
         if (samples.isEmpty() || keys.isEmpty()) return ""
@@ -62,7 +65,9 @@ object SwipeDecoder {
         for (key in keys) byLetter[key.letter] = key
         val origin = samples.first()
         val finish = samples.last()
-        val finger = resample(samples.map { it.x to it.y }, SAMPLES)
+        val fingerPoints = samples.map { it.x to it.y }
+        val finger = resample(fingerPoints, SAMPLES)
+        val fingerLength = pathLength(fingerPoints).coerceAtLeast(width * 0.35f)
         val radius = width * NEIGHBOR_RADIUS
         val pool = words.asSequence()
             .filter { (word, _) ->
@@ -80,7 +85,7 @@ object SwipeDecoder {
             .toList()
         if (pool.isEmpty()) return emptyList()
         val ranked = pool.map { candidate ->
-            candidate.word to scoreOf(candidate, finger, width)
+            candidate.word to scoreOf(candidate, finger, width, fingerLength)
         }.sortedByDescending { it.second }
         val out = ArrayList<String>(limit)
         for ((word, _) in ranked) {
@@ -90,13 +95,30 @@ object SwipeDecoder {
         return out
     }
 
-    private fun scoreOf(candidate: Candidate, finger: List<Pair<Float, Float>>, width: Float): Double {
+    private fun scoreOf(
+        candidate: Candidate,
+        finger: List<Pair<Float, Float>>,
+        width: Float,
+        fingerLength: Float,
+    ): Double {
         val template = resample(candidate.ideal, SAMPLES)
         val location = pointDistance(finger, template) / width
         val shape = pointDistance(centred(finger), centred(template)) / width
         val ends = (candidate.startGap + candidate.endGap) / width
+        val idealLength = pathLength(candidate.ideal).coerceAtLeast(width * 0.35f)
+        val ratio = fingerLength / idealLength
+        // A short word is not a finished match when the finger kept travelling.
+        val shortfall = if (ratio > SHORT_PATH_RATIO) ln(ratio.toDouble()) else 0.0
         val prior = ln(candidate.freq.coerceAtLeast(1).toDouble()) * FREQUENCY_WEIGHT
-        return -(LOCATION_WEIGHT * location + SHAPE_WEIGHT * shape + END_WEIGHT * ends) + prior
+        return -(LOCATION_WEIGHT * location + SHAPE_WEIGHT * shape + END_WEIGHT * ends + LENGTH_WEIGHT * shortfall) + prior
+    }
+
+    private fun pathLength(points: List<Pair<Float, Float>>): Float {
+        var total = 0f
+        for (index in 1 until points.size) {
+            total += hypot(points[index].first - points[index - 1].first, points[index].second - points[index - 1].second)
+        }
+        return total
     }
 
     private fun idealPath(word: String, byLetter: Map<Char, SwipeKey>): List<Pair<Float, Float>> =

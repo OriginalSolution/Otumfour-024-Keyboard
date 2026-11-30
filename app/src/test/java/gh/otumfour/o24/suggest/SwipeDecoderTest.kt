@@ -62,6 +62,108 @@ class SwipeDecoderTest {
         assertTrue(misses.joinToString(" | "), misses.isEmpty())
     }
 
+    @Test
+    fun realisticSwipesWithCutCornersStayTopOne() {
+        val board = realBoard()
+        val byLetter = board.keys.associateBy { it.letter }
+        val lexicon = english()
+        assertTrue(lexicon.filter { it.first == "hello" }.sumOf { it.second } > 100_000)
+        assertTrue(lexicon.filter { it.first == "letter" }.sumOf { it.second } > 10_000)
+        val wanted = listOf(
+            "hello", "letter", "medaase", "the", "good", "will", "see", "all",
+            "coffee", "and", "you", "akwaaba",
+        )
+        val misses = ArrayList<String>()
+        for (word in wanted) {
+            val path = realisticSwipe(word, byLetter, board.keyWidth)
+            val ranked = SwipeDecoder.rank(path, board.keys, board.keyWidth, lexicon, limit = 5)
+            if (ranked.firstOrNull() != word) misses.add("$word -> ${ranked.joinToString()}")
+        }
+        assertTrue(misses.joinToString(" | "), misses.isEmpty())
+    }
+
+    @Test
+    fun englishAndTwiShareTheGlideList() {
+        val both = GlideWords.sources(
+            KeyboardLanguage.ENGLISH,
+            listOf(KeyboardLanguage.ENGLISH, KeyboardLanguage.ASANTE),
+        )
+        assertTrue(both.contains(KeyboardLanguage.ENGLISH))
+        assertTrue(both.contains(KeyboardLanguage.ASANTE))
+        val onlyEnglish = GlideWords.sources(KeyboardLanguage.ENGLISH, listOf(KeyboardLanguage.ENGLISH))
+        assertEquals(listOf(KeyboardLanguage.ENGLISH), onlyEnglish)
+    }
+
+    /** 20ms samples, 3–6px jitter, endpoints 25% off centre, corners cut. */
+    private fun realisticSwipe(word: String, keys: Map<Char, SwipeKey>, keyWidth: Float): List<SwipeSample> {
+        val letters = StringBuilder()
+        for (letter in word) {
+            if (letters.isEmpty() || letters.last() != letter) letters.append(letter)
+        }
+        val raw = letters.map { keys.getValue(it) }.map { it.x to it.y }.toMutableList()
+        if (raw.size >= 2) {
+            raw[0] = shiftToward(raw[0], raw[1], keyWidth * 0.25f)
+            val end = raw.lastIndex
+            raw[end] = shiftToward(raw[end], raw[end - 1], keyWidth * 0.25f)
+        }
+        val cut = cutCorners(raw, 0.28f)
+        val random = Random(19)
+        val out = ArrayList<SwipeSample>()
+        var time = 0L
+        fun emit(x: Float, y: Float) {
+            val jitter = 3f + random.nextFloat() * 3f
+            val angle = random.nextFloat() * (Math.PI.toFloat() * 2f)
+            out.add(
+                SwipeSample(
+                    x + kotlin.math.cos(angle) * jitter,
+                    y + kotlin.math.sin(angle) * jitter,
+                    time,
+                ),
+            )
+            time += 20L
+        }
+        emit(cut.first().first, cut.first().second)
+        for (index in 1 until cut.size) {
+            val from = cut[index - 1]
+            val to = cut[index]
+            val distance = hypot(to.first - from.first, to.second - from.second).coerceAtLeast(1f)
+            val count = (distance / 22f).toInt().coerceAtLeast(1)
+            for (sample in 1..count) {
+                val t = sample / count.toFloat()
+                emit(
+                    from.first + (to.first - from.first) * t,
+                    from.second + (to.second - from.second) * t,
+                )
+            }
+        }
+        return out
+    }
+
+    private fun shiftToward(from: Pair<Float, Float>, toward: Pair<Float, Float>, distance: Float): Pair<Float, Float> {
+        val dx = toward.first - from.first
+        val dy = toward.second - from.second
+        val length = hypot(dx, dy).coerceAtLeast(1f)
+        return from.first + dx / length * distance to from.second + dy / length * distance
+    }
+
+    private fun cutCorners(points: List<Pair<Float, Float>>, cut: Float): List<Pair<Float, Float>> {
+        if (points.size < 3) return points
+        val out = ArrayList<Pair<Float, Float>>()
+        out.add(points.first())
+        for (index in 1 until points.lastIndex) {
+            val previous = points[index - 1]
+            val current = points[index]
+            val next = points[index + 1]
+            out.add(lerp(previous, current, 1f - cut))
+            out.add(lerp(current, next, cut))
+        }
+        out.add(points.last())
+        return out
+    }
+
+    private fun lerp(from: Pair<Float, Float>, to: Pair<Float, Float>, t: Float): Pair<Float, Float> =
+        from.first + (to.first - from.first) * t to from.second + (to.second - from.second) * t
+
     private data class Board(val keys: List<SwipeKey>, val keyWidth: Float)
 
     /** Same placement as the on-screen letter keyboard: capped letter keys, centred rows. */
