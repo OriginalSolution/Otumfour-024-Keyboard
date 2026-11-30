@@ -74,10 +74,12 @@ class RoyalUmbrellaView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (startedAt == 0L) startedAt = SystemClock.uptimeMillis()
-        removeCallbacks(ticker)
-        postDelayed(ticker, FRAME_MS)
+        invalidate()
     }
+
+    /** True once the umbrella has actually been drawn and the hold has begun. */
+    internal val splashClockRunning: Boolean
+        get() = startedAt != 0L
 
     override fun onDetachedFromWindow() {
         removeCallbacks(ticker)
@@ -85,6 +87,11 @@ class RoyalUmbrellaView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (startedAt == 0L && previewSeconds.isNaN() && width > 0 && height > 0) {
+            startedAt = SystemClock.uptimeMillis()
+            removeCallbacks(ticker)
+            postDelayed(ticker, FRAME_MS)
+        }
         val elapsed = if (startedAt == 0L) 0L else SystemClock.uptimeMillis() - startedAt
         val seconds = when {
             !previewSeconds.isNaN() -> previewSeconds

@@ -36,6 +36,21 @@ class RoyalUmbrellaDrawTest {
     }
 
     @Test
+    fun theFiveSecondClockStartsWhenTheUmbrellaIsFirstDrawn() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val view = RoyalUmbrellaView(activity).apply { durationMs = SplashTiming.FULL_MS }
+        assertFalse(view.splashClockRunning)
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1080, 2400)
+        assertFalse(view.splashClockRunning)
+        view.draw(android.graphics.Canvas(android.graphics.Bitmap.createBitmap(1080, 2400, android.graphics.Bitmap.Config.ARGB_8888)))
+        assertTrue(view.splashClockRunning)
+    }
+
+    @Test
     fun splashSettingDefaultsOnAndCanBeTurnedOff() {
         val context = RuntimeEnvironment.getApplication()
         context.getSharedPreferences(SettingsStore.NAME, Context.MODE_PRIVATE).edit().clear().commit()
