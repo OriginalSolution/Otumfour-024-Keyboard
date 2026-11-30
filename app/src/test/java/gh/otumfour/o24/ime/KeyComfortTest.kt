@@ -37,6 +37,12 @@ class KeyComfortTest {
     }
 
     @Test
+    fun aMovingFingerDoesNotOpenTheLongPressDigit() {
+        assertTrue(SwipeGesture.suppressLongPress(travelPx = 30f, density = 2.5f))
+        assertTrue(!SwipeGesture.suppressLongPress(travelPx = 4f, density = 2.5f))
+    }
+
+    @Test
     fun aShortDriftStaysATap() {
         val travel = SwipeGesture.engagePx(averageKeyWidthPx = 80f, density = 2.5f)
         assertTrue(travel >= 36f * 2.5f)

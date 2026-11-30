@@ -28,6 +28,7 @@ class BoardController(
 ) {
     interface Bridge {
         fun commit(text: String)
+        fun insertPhrase(phrase: String)
         fun backspace()
         fun colors(): ThemeColors
         fun openSettings()
@@ -487,7 +488,7 @@ class BoardController(
         }
         bridge.phrases().forEach { phrase ->
             flow.addView(phraseChip(phrase) {
-                bridge.commit(if (phrase.endsWith(" ") || phrase.endsWith("?") || phrase.endsWith("!")) phrase else "$phrase ")
+                bridge.insertPhrase(phrase)
                 closePanel()
             })
         }

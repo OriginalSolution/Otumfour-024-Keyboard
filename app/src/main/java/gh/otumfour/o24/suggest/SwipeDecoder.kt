@@ -1,31 +1,33 @@
 package gh.otumfour.o24.suggest
 
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.ln
+import kotlin.math.min
 
 data class SwipeSample(val x: Float, val y: Float, val time: Long)
 
 data class SwipeKey(val letter: Char, val x: Float, val y: Float)
 
 /**
- * Gesture typing. The finger path and each word's ideal key-centre path are
- * resampled to the same number of points. Location distance and shape distance
- * (after the two paths are centred) are combined with a frequency prior.
- * The word must start and end near the finger. A raw trace of crossed keys is
- * never returned. This is an original SHARK2-style scorer.
+ * Gesture typing. Candidates must start and end on the stroke, or a neighbour,
+ * and their letters must be passed in order. The stroke and the ideal key path
+ * are compared with dynamic time warping, then a length-ratio penalty and a
+ * log-frequency prior. A repeated letter adds no extra travel.
  */
 object SwipeDecoder {
     private const val PAUSE_MS = 170L
-    private const val SAMPLES = 32
+    private const val SAMPLES = 40
     /** First and last letters must sit on the finger's start and end, or on a neighbouring key. */
     private const val NEIGHBOR_RADIUS = 1.35f
-    private const val LOCATION_WEIGHT = 2.4
-    private const val SHAPE_WEIGHT = 1.1
-    private const val END_WEIGHT = 2.4
-    private const val FREQUENCY_WEIGHT = 0.5
-    /** Penalise a word whose ideal path is much shorter than the finger path. Longer ideals are left alone, so a cut corner does not lose to a prefix. */
-    private const val LENGTH_WEIGHT = 4.2
-    private const val SHORT_PATH_RATIO = 1.08
+    /** A letter counts as passed through when the stroke comes this close to its key. */
+    private const val PASS_RADIUS = 1.85f
+    private const val DTW_WEIGHT = 2.05
+    private const val END_WEIGHT = 1.9
+    private const val FREQUENCY_WEIGHT = 0.22
+    /** Penalise a word whose ideal path is much shorter than the finger path. */
+    private const val LENGTH_WEIGHT = 3.1
+    private const val SHORT_PATH_RATIO = 1.12
 
     fun trace(samples: List<SwipeSample>, keys: List<SwipeKey>, keyWidth: Float): String {
         if (samples.isEmpty() || keys.isEmpty()) return ""
@@ -69,18 +71,21 @@ object SwipeDecoder {
         val finger = resample(fingerPoints, SAMPLES)
         val fingerLength = pathLength(fingerPoints).coerceAtLeast(width * 0.35f)
         val radius = width * NEIGHBOR_RADIUS
+        val pass = width * PASS_RADIUS
         val pool = words.asSequence()
             .filter { (word, _) ->
                 word.length in 1..24 && word.all { it in byLetter }
             }
             .mapNotNull { (word, freq) ->
-                val first = byLetter.getValue(word.first())
-                val last = byLetter.getValue(word.last())
+                val shape = collapse(word)
+                val first = byLetter.getValue(shape.first())
+                val last = byLetter.getValue(shape.last())
                 val startGap = hypot(first.x - origin.x, first.y - origin.y)
                 val endGap = hypot(last.x - finish.x, last.y - finish.y)
                 if (startGap > radius || endGap > radius) return@mapNotNull null
+                if (!passedInOrder(shape, byLetter, fingerPoints, pass)) return@mapNotNull null
                 // A repeated letter is the same key twice, so it adds no extra travel.
-                Candidate(word, freq, idealPath(collapse(word), byLetter), startGap, endGap)
+                Candidate(word, freq, idealPath(shape, byLetter), startGap, endGap)
             }
             .toList()
         if (pool.isEmpty()) return emptyList()
@@ -102,15 +107,65 @@ object SwipeDecoder {
         fingerLength: Float,
     ): Double {
         val template = resample(candidate.ideal, SAMPLES)
-        val location = pointDistance(finger, template) / width
-        val shape = pointDistance(centred(finger), centred(template)) / width
-        val ends = (candidate.startGap + candidate.endGap) / width
+        val distance = dtw(finger, template) / width
         val idealLength = pathLength(candidate.ideal).coerceAtLeast(width * 0.35f)
         val ratio = fingerLength / idealLength
-        // A short word is not a finished match when the finger kept travelling.
         val shortfall = if (ratio > SHORT_PATH_RATIO) ln(ratio.toDouble()) else 0.0
+        val ends = (candidate.startGap + candidate.endGap) / width
         val prior = ln(candidate.freq.coerceAtLeast(1).toDouble()) * FREQUENCY_WEIGHT
-        return -(LOCATION_WEIGHT * location + SHAPE_WEIGHT * shape + END_WEIGHT * ends + LENGTH_WEIGHT * shortfall) + prior
+        return -(DTW_WEIGHT * distance + END_WEIGHT * ends + LENGTH_WEIGHT * shortfall) + prior
+    }
+
+    /** Each letter's key is visited, in order, somewhere along the stroke. */
+    private fun passedInOrder(
+        shape: String,
+        byLetter: Map<Char, SwipeKey>,
+        path: List<Pair<Float, Float>>,
+        radius: Float,
+    ): Boolean {
+        var cursor = 0
+        for (letter in shape) {
+            val key = byLetter.getValue(letter)
+            var found = -1
+            var index = cursor
+            while (index < path.size) {
+                if (hypot(path[index].first - key.x, path[index].second - key.y) <= radius) {
+                    found = index
+                    break
+                }
+                index++
+            }
+            if (found < 0) return false
+            cursor = found
+        }
+        return true
+    }
+
+    private fun dtw(a: List<Pair<Float, Float>>, b: List<Pair<Float, Float>>): Float {
+        val n = a.size
+        val m = b.size
+        if (n == 0 || m == 0) return Float.MAX_VALUE
+        val band = maxOf(6, abs(n - m) + n / 4)
+        val inf = Float.POSITIVE_INFINITY
+        var previous = FloatArray(m + 1) { inf }
+        var current = FloatArray(m + 1) { inf }
+        previous[0] = 0f
+        for (i in 1..n) {
+            current.fill(inf)
+            val start = maxOf(1, i - band)
+            val end = min(m, i + band)
+            for (j in start..end) {
+                val cost = hypot(
+                    a[i - 1].first - b[j - 1].first,
+                    a[i - 1].second - b[j - 1].second,
+                )
+                current[j] = cost + minOf(previous[j], current[j - 1], previous[j - 1])
+            }
+            val swap = previous
+            previous = current
+            current = swap
+        }
+        return previous[m] / (n + m).toFloat()
     }
 
     private fun pathLength(points: List<Pair<Float, Float>>): Float {
@@ -147,29 +202,6 @@ object SwipeDecoder {
             }
         }
         return best
-    }
-
-    private fun centred(points: List<Pair<Float, Float>>): List<Pair<Float, Float>> {
-        if (points.isEmpty()) return points
-        var sx = 0.0
-        var sy = 0.0
-        for (point in points) {
-            sx += point.first
-            sy += point.second
-        }
-        val cx = (sx / points.size).toFloat()
-        val cy = (sy / points.size).toFloat()
-        return points.map { it.first - cx to it.second - cy }
-    }
-
-    private fun pointDistance(a: List<Pair<Float, Float>>, b: List<Pair<Float, Float>>): Float {
-        val n = minOf(a.size, b.size)
-        if (n == 0) return Float.MAX_VALUE
-        var sum = 0.0
-        for (i in 0 until n) {
-            sum += hypot(a[i].first - b[i].first, a[i].second - b[i].second)
-        }
-        return (sum / n).toFloat()
     }
 
     private fun resample(points: List<Pair<Float, Float>>, count: Int): List<Pair<Float, Float>> {

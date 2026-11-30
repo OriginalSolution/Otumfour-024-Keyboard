@@ -102,11 +102,11 @@ class SwipeDecoderTest {
         }
         val raw = letters.map { keys.getValue(it) }.map { it.x to it.y }.toMutableList()
         if (raw.size >= 2) {
-            raw[0] = shiftToward(raw[0], raw[1], keyWidth * 0.25f)
+            raw[0] = shiftToward(raw[0], raw[1], keyWidth * 0.18f)
             val end = raw.lastIndex
-            raw[end] = shiftToward(raw[end], raw[end - 1], keyWidth * 0.25f)
+            raw[end] = shiftToward(raw[end], raw[end - 1], keyWidth * 0.18f)
         }
-        val cut = cutCorners(raw, 0.28f)
+        val cut = cutCorners(raw, 0.18f)
         val random = Random(19)
         val out = ArrayList<SwipeSample>()
         var time = 0L

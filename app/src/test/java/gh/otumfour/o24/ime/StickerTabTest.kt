@@ -75,6 +75,7 @@ class StickerTabTest {
 
     private fun bridge(activity: Activity) = object : BoardController.Bridge {
         override fun commit(text: String) = Unit
+        override fun insertPhrase(phrase: String) = Unit
         override fun backspace() = Unit
         override fun colors() = colorsFor(ThemeId.NIGHT)
         override fun openSettings() = Unit
