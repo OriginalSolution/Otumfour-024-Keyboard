@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
 import gh.otumfour.o24.R
+import gh.otumfour.o24.theme.SpaceStool
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -103,6 +104,7 @@ class RoyalUmbrellaView @JvmOverloads constructor(
         drawRays(canvas, place, seconds)
         drawMotes(canvas, place, seconds, front = false)
         drawUmbrella(canvas, place, seconds)
+        drawStool(canvas, place, seconds)
         drawMotes(canvas, place, seconds, front = true)
         drawWordmark(canvas, place, elapsed)
     }
@@ -256,6 +258,35 @@ class RoyalUmbrellaView @JvmOverloads constructor(
             fill.color = stroke.color
             canvas.drawCircle(endX, endY, density * 1.7f, fill)
         }
+    }
+
+    /** The same mark that sits on the space bar. It does not turn. */
+    private fun drawStool(canvas: Canvas, place: SplashLayout.Place, seconds: Float) {
+        val image = SpaceStool.bitmap(context) ?: return
+        if (image.width <= 0 || image.height <= 0) return
+        val cx = place.cx
+        val top = place.stoolTop
+        val width = place.stoolWidth
+        val height = place.stoolHeight
+        val pulse = 0.55f + 0.45f * (sin(seconds * 1.35f) * 0.5f + 0.5f)
+        val glow = RadialGradient(
+            cx,
+            top + height * 0.45f,
+            height * 0.7f,
+            Color.argb((90 * pulse).toInt(), 232, 196, 106),
+            Color.TRANSPARENT,
+            Shader.TileMode.CLAMP,
+        )
+        fill.shader = glow
+        canvas.drawCircle(cx, top + height * 0.45f, height * 0.62f, fill)
+        fill.shader = null
+        val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(
+            image,
+            null,
+            android.graphics.RectF(cx - width / 2f, top, cx + width / 2f, top + height),
+            bitmapPaint,
+        )
     }
 
     private fun drawMotes(canvas: Canvas, place: SplashLayout.Place, seconds: Float, front: Boolean) {

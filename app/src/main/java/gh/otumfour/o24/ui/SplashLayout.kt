@@ -18,8 +18,20 @@ object SplashLayout {
     /** Space above the canopy centre, in radii, including the finial. */
     const val TOP_EXTENT = 1.02f
 
-    /** Space below the canopy centre, in radii, including the swaying fringe. */
-    const val BOTTOM_EXTENT = 0.70f
+    /** Lowest the swaying fringe reaches below the canopy centre, in radii. */
+    const val FRINGE_BOTTOM = 0.50f
+
+    /** Clear air between the fringe and the mark from the space bar. */
+    const val STOOL_GAP = 0.06f
+
+    /** Height of that mark, in radii. Width follows the artwork. */
+    const val STOOL_HEIGHT_OF_RADIUS = 0.36f
+
+    /** Width / height of drawable space_stool. */
+    const val STOOL_ASPECT = 100f / 64f
+
+    /** Fringe, gap, and the mark, below the canopy centre. */
+    const val BOTTOM_EXTENT = FRINGE_BOTTOM + STOOL_GAP + STOOL_HEIGHT_OF_RADIUS
 
     /** Extra width for the fringe as it swings out. */
     const val SIDE_EXTENT = 1.12f
@@ -30,6 +42,9 @@ object SplashLayout {
         val cy: Float,
         val textTop: Float,
         val textBlock: Float,
+        val stoolTop: Float,
+        val stoolWidth: Float,
+        val stoolHeight: Float,
     )
 
     fun place(
@@ -62,6 +77,9 @@ object SplashLayout {
         val used = radius * (TOP_EXTENT + BOTTOM_EXTENT)
         val cy = artTop + slack + radius * TOP_EXTENT + (artH - slack * 2f - used).coerceAtLeast(0f) / 2f
         val cx = padLeft + contentW / 2f
-        return Place(radius, cx, cy, textTop, textBlock)
+        val stoolHeight = radius * STOOL_HEIGHT_OF_RADIUS
+        val stoolWidth = stoolHeight * STOOL_ASPECT
+        val stoolTop = cy + radius * (FRINGE_BOTTOM + STOOL_GAP)
+        return Place(radius, cx, cy, textTop, textBlock, stoolTop, stoolWidth, stoolHeight)
     }
 }
