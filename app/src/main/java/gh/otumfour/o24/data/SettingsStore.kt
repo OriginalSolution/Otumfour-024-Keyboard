@@ -36,6 +36,8 @@ data class O24Settings(
     /** Optional Akan API key. Blank means the public anon key, as o24-ai uses. */
     val akanKey: String = "",
     val akanDialect: String = "asante",
+    /** Random per-install id sent as x-client-id for per-device limits. Not tied to the person. */
+    val akanClientId: String = "",
 )
 
 class SettingsStore(context: Context) {
@@ -80,7 +82,16 @@ class SettingsStore(context: Context) {
             akanUrl = prefs.getString(KEY_AKAN_URL, "").orEmpty().trim(),
             akanKey = prefs.getString(KEY_AKAN_KEY, "").orEmpty().trim(),
             akanDialect = prefs.getString(KEY_AKAN_DIALECT, "asante").orEmpty().ifBlank { "asante" },
+            akanClientId = akanClientId(),
         )
+    }
+
+    private fun akanClientId(): String {
+        val stored = prefs.getString(KEY_AKAN_CLIENT_ID, null)
+        if (stored != null && stored.matches(Regex("[A-Za-z0-9_-]{4,64}"))) return stored
+        val fresh = "otf-" + java.util.UUID.randomUUID().toString().replace("-", "")
+        prefs.edit().putString(KEY_AKAN_CLIENT_ID, fresh).apply()
+        return fresh
     }
 
     fun isOnboarded(): Boolean =
@@ -184,6 +195,7 @@ class SettingsStore(context: Context) {
         const val KEY_AKAN_URL = "akan_url"
         const val KEY_AKAN_KEY = "akan_key"
         const val KEY_AKAN_DIALECT = "akan_dialect"
+        const val KEY_AKAN_CLIENT_ID = "akan_client_id"
         const val KEY_ONBOARDED = "onboarded"
         const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         const val KEY_CLOSE_WHEN_ACTIVE = "close_when_active"

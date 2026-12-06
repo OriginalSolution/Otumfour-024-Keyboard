@@ -200,7 +200,7 @@
     <string name="akan_title">Akan API</string>
     <string name="akan_fix_toggle">Fix ɛ and ɔ as you type</string>
     <string name="akan_fix_help">Type Twi the quick way, like m3p3 or mekc, and tap the fixed words in the suggestion bar. Words like me and mɛ are only offered, never changed for you.</string>
-    <string name="akan_note">Twi spelling fixes and Twi translate. Leave the key blank to use the Otumfour server key. Without a connection, Otumfour still fixes 3 and c on the phone.</string>
+    <string name="akan_note">Twi spelling fixes and Twi translate. Leave the address and key blank to use the Otumfour server. Without a connection, Otumfour still fixes 3 and c on the phone.</string>
     <string name="akan_url">Server address</string>
     <string name="akan_key">Akan API key (optional)</string>
     <string name="akan_key_hint">akan_live_…</string>

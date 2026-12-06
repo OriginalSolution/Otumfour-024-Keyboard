@@ -29,6 +29,7 @@ class AkanClientTest {
         aiEnabled = true,
         akanUrl = url,
         akanKey = key,
+        akanClientId = "otf-test1234",
     )
 
     @Test
@@ -42,17 +43,29 @@ class AkanClientTest {
     }
 
     @Test
-    fun defaultAuthIsTheAnonKey() {
+    fun defaultAuthIsThePublishableKeyInBothHeaders() {
         val headers = AkanClient.headers(settings()).toMap()
-        assertEquals("Bearer ${BuildConfig.O24_AI_ANON}", headers["Authorization"])
-        assertEquals(BuildConfig.O24_AI_ANON, headers["apikey"])
+        assertTrue(BuildConfig.AKAN_API_KEY.startsWith("sb_publishable_"))
+        assertEquals("Bearer ${BuildConfig.AKAN_API_KEY}", headers["Authorization"])
+        assertEquals(BuildConfig.AKAN_API_KEY, headers["apikey"])
+        assertEquals("otf-test1234", headers["x-client-id"])
     }
 
     @Test
-    fun overrideKeyGoesInAuthorization() {
-        val headers = AkanClient.headers(settings(key = "akan_live_test")).toMap()
-        assertEquals("Bearer akan_live_test", headers["Authorization"])
-        assertEquals(BuildConfig.O24_AI_ANON, headers["apikey"])
+    fun overrideKeyGoesInBothHeaders() {
+        val headers = AkanClient.headers(settings(key = "sb_publishable_other")).toMap()
+        assertEquals("Bearer sb_publishable_other", headers["Authorization"])
+        assertEquals("sb_publishable_other", headers["apikey"])
+    }
+
+    @Test
+    fun readsAmbiguousWordsFromTokens() {
+        val body = """{"text":"Me pa wo kyɛw, wo ho te sɛn?","tokens":[""" +
+            """{"start":0,"end":2,"original":"Me","suggestions":["me","mɛ"],"confidence":0.4},""" +
+            """{"start":18,"end":20,"original":"ho","suggestions":["ho","hɔ"],"confidence":0.4}]}"""
+        val fix = AkanClient.parseNormalize(body)
+        assertEquals(listOf("Mɛ", "hɔ"), fix.alternatives.map { it.word })
+        assertEquals("Me pa wo kyɛw, wo ho te sɛn?", fix.text)
     }
 
     @Test

@@ -9,10 +9,10 @@ import java.net.URL
 /**
  * Client for the Akan API: /v1/normalize (ɛ/ɔ restore) and /v1/translate (English and Twi).
  *
- * Auth follows [AiClient]'s proxy: `Authorization: Bearer` and `apikey` carry the public
- * Supabase anon key, so a deployment next to o24-ai works with no extra secret. When the user
- * enters an Akan API key in settings, that key goes in `Authorization` instead.
- * The base URL comes from settings, or BuildConfig.AKAN_API_URL (debug: the emulator host).
+ * Auth: `Authorization: Bearer` and `apikey` both carry the project's public publishable key
+ * (BuildConfig.AKAN_API_KEY), or the key entered in settings. Never mix it with the legacy anon JWT:
+ * the gateway rejects conflicting keys. `x-client-id` is a random per-install id.
+ * The base URL comes from settings, or BuildConfig.AKAN_API_URL.
  */
 class AkanClient(private val settings: O24Settings) {
     val baseUrl: String get() = resolveBaseUrl(settings)
@@ -74,15 +74,17 @@ class AkanClient(private val settings: O24Settings) {
 
         fun endpoint(base: String, path: String): String = base.trim().trimEnd('/') + path
 
-        /** Anon key by default, the user's Akan API key when one is set. Never logged. */
+        /** Publishable key by default, the key from settings when one is set. Never logged. */
         fun headers(settings: O24Settings): List<Pair<String, String>> {
-            val anon = BuildConfig.O24_AI_ANON
-            val bearer = settings.akanKey.trim().ifBlank { anon }
-            return listOf(
-                "Authorization" to "Bearer $bearer",
-                "apikey" to anon,
+            val key = settings.akanKey.trim().ifBlank { BuildConfig.AKAN_API_KEY }
+            val out = mutableListOf(
+                "Authorization" to "Bearer $key",
+                "apikey" to key,
                 "Content-Type" to "application/json",
             )
+            val clientId = settings.akanClientId
+            if (clientId.matches(Regex("[A-Za-z0-9_-]{4,64}"))) out += "x-client-id" to clientId
+            return out
         }
 
         fun dialectLabel(dialect: String): String = when (dialect) {
@@ -107,6 +109,19 @@ class AkanClient(private val settings: O24Settings) {
                         .map { it.value }
                         .firstOrNull { it.equals(word, ignoreCase = true) } ?: continue
                     if (values.size > 1) ambiguous.putIfAbsent(written, values)
+                }
+            }
+            // Newer responses also carry tokens with offsets. Use them when `ambiguous` is missing.
+            val tokens = json.optJSONArray("tokens")
+            if (list == null && tokens != null) {
+                for (i in 0 until tokens.length()) {
+                    val token = tokens.optJSONObject(i) ?: continue
+                    val start = token.optInt("start", -1)
+                    val end = token.optInt("end", -1)
+                    val options = token.optJSONArray("suggestions") ?: continue
+                    val values = (0 until options.length()).map { options.optString(it) }.filter { it.isNotBlank() }
+                    if (values.size < 2 || start < 0 || end > text.length || start >= end) continue
+                    ambiguous.putIfAbsent(text.substring(start, end), values)
                 }
             }
             return AkanText.Fix(text, AkanText.alternativesFor(text, ambiguous), fromServer = true)

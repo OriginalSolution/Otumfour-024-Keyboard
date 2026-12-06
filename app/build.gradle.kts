@@ -21,6 +21,11 @@ android {
             "O24_AI_ANON",
             "\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmcWNodm1jZHN0eG1qc2ltZ2R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MzA4MTMsImV4cCI6MjExMDMwNjgxM30.VMFl4o-TaJW_Hp0lfwuniCgheS_KoQjS-0BuxPYeAj4\"",
         )
+        // Akan API (Twi normalize and translate), a Supabase Edge Function in the same project.
+        // Overridable in Settings, AI page. A debug build can point it at http://10.0.2.2:8787.
+        buildConfigField("String", "AKAN_API_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/akan-api\"")
+        // Public publishable key (sb_publishable_...). Not a secret. The legacy anon JWT gets a 401 there.
+        buildConfigField("String", "AKAN_API_KEY", "\"sb_publishable_grsYCu_pl5iCJUmZqFNPng_v9tAt9ds\"")
     }
 
     buildFeatures {
@@ -51,13 +56,7 @@ android {
     }
 
     buildTypes {
-        debug {
-            // Akan API on the dev machine, as the emulator sees it. Change it in settings.
-            buildConfigField("String", "AKAN_API_URL", "\"http://10.0.2.2:8787\"")
-        }
         release {
-            // Not deployed yet. Blank keeps the on-device ɛ/ɔ rules only until a URL is set.
-            buildConfigField("String", "AKAN_API_URL", "\"\"")
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("testRelease")
             proguardFiles(
