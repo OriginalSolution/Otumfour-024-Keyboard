@@ -915,6 +915,11 @@ class MainActivity : AppCompatActivity() {
         addView(exampleCard(getString(R.string.ai_example_formal_title), getString(R.string.ai_example_formal_body)))
         addView(exampleCard(getString(R.string.ai_example_short_title), getString(R.string.ai_example_short_body)))
         addView(exampleCard(getString(R.string.ai_example_twi_title), getString(R.string.ai_example_twi_body)))
+        addView(sectionLabel(this@MainActivity, getString(R.string.akan_title)))
+        addView(toggleCard(getString(R.string.akan_fix_toggle), getString(R.string.akan_fix_help), settings.akanFix) { checked ->
+            store.update { it.copy(akanFix = checked) }
+        })
+        addView(akanCard())
         developerBox = developerCard()
         addView(developerBox)
         developerBox?.visibility = if (store.isDeveloper()) View.VISIBLE else View.GONE
@@ -929,6 +934,58 @@ class MainActivity : AppCompatActivity() {
                 typeface = Typeface.create("serif", Typeface.BOLD)
             })
             addView(bodyText(this@MainActivity, body).apply { setPadding(0, dp(4), 0, 0) })
+        }
+        marginBelow(card, 8)
+        return card
+    }
+
+    /** Akan API address, optional key, and the default Twi dialect. Nothing here is built into the app. */
+    private fun akanCard(): View {
+        val settings = store.get()
+        val url = field(settings.akanUrl).apply {
+            hint = gh.otumfour.o24.BuildConfig.AKAN_API_URL.ifBlank { "https://…" }
+            inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_VARIATION_URI
+            tag = "akan-url"
+        }
+        val key = field(settings.akanKey, password = true).apply {
+            hint = getString(R.string.akan_key_hint)
+            tag = "akan-key"
+        }
+        val watch = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                store.update { it.copy(akanUrl = url.text.toString().trim(), akanKey = key.text.toString().trim()) }
+            }
+        }
+        listOf(url, key).forEach { it.addTextChangedListener(watch) }
+        val dialects = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun fillDialects() {
+            dialects.removeAllViews()
+            val chosen = store.get().akanDialect
+            gh.otumfour.o24.ai.AkanClient.DIALECTS.forEach { dialect ->
+                val label = gh.otumfour.o24.ai.AkanClient.dialectLabel(dialect)
+                dialects.addView(TextView(this).apply {
+                    text = if (dialect == chosen) "$label ✓" else label
+                    setTextColor(o24Color(if (dialect == chosen) O24Color.GOLD else O24Color.CREAM))
+                    textSize = 15f
+                    setPadding(dp(12), dp(8), dp(12), dp(8))
+                    setOnClickListener {
+                        store.update { it.copy(akanDialect = dialect) }
+                        fillDialects()
+                    }
+                })
+            }
+        }
+        fillDialects()
+        val card = o24Card(this) {
+            addView(mutedText(this@MainActivity, getString(R.string.akan_note)))
+            addView(sectionLabel(this@MainActivity, getString(R.string.akan_url)))
+            addView(url)
+            addView(sectionLabel(this@MainActivity, getString(R.string.akan_key)))
+            addView(key)
+            addView(sectionLabel(this@MainActivity, getString(R.string.akan_dialect)))
+            addView(dialects)
         }
         marginBelow(card, 8)
         return card

@@ -51,7 +51,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Akan API on the dev machine, as the emulator sees it. Change it in settings.
+            buildConfigField("String", "AKAN_API_URL", "\"http://10.0.2.2:8787\"")
+        }
         release {
+            // Not deployed yet. Blank keeps the on-device ɛ/ɔ rules only until a URL is set.
+            buildConfigField("String", "AKAN_API_URL", "\"\"")
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("testRelease")
             proguardFiles(

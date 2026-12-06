@@ -29,6 +29,13 @@ data class O24Settings(
     val toolbar: String = "",
     val glideTrace: Boolean = false,
     val splashAnimation: Boolean = true,
+    /** Akan API: ɛ/ɔ fixes in the suggestion strip, and Twi translate with a dialect. */
+    val akanFix: Boolean = true,
+    /** Blank means BuildConfig.AKAN_API_URL. */
+    val akanUrl: String = "",
+    /** Optional Akan API key. Blank means the public anon key, as o24-ai uses. */
+    val akanKey: String = "",
+    val akanDialect: String = "asante",
 )
 
 class SettingsStore(context: Context) {
@@ -69,6 +76,10 @@ class SettingsStore(context: Context) {
             toolbar = prefs.getString(KEY_TOOLBAR, "").orEmpty(),
             glideTrace = prefs.getBoolean(KEY_GLIDE_TRACE, BuildConfig.DEBUG),
             splashAnimation = prefs.getBoolean(KEY_SPLASH, true),
+            akanFix = prefs.getBoolean(KEY_AKAN_FIX, true),
+            akanUrl = prefs.getString(KEY_AKAN_URL, "").orEmpty().trim(),
+            akanKey = prefs.getString(KEY_AKAN_KEY, "").orEmpty().trim(),
+            akanDialect = prefs.getString(KEY_AKAN_DIALECT, "asante").orEmpty().ifBlank { "asante" },
         )
     }
 
@@ -130,6 +141,10 @@ class SettingsStore(context: Context) {
             .putString(KEY_TOOLBAR, next.toolbar)
             .putBoolean(KEY_GLIDE_TRACE, next.glideTrace)
             .putBoolean(KEY_SPLASH, next.splashAnimation)
+            .putBoolean(KEY_AKAN_FIX, next.akanFix)
+            .putString(KEY_AKAN_URL, next.akanUrl)
+            .putString(KEY_AKAN_KEY, next.akanKey)
+            .putString(KEY_AKAN_DIALECT, next.akanDialect)
             .commit()
     }
 
@@ -165,6 +180,10 @@ class SettingsStore(context: Context) {
         const val KEY_TOOLBAR = "toolbar"
         const val KEY_GLIDE_TRACE = "glide_trace"
         const val KEY_SPLASH = "splash_animation"
+        const val KEY_AKAN_FIX = "akan_fix"
+        const val KEY_AKAN_URL = "akan_url"
+        const val KEY_AKAN_KEY = "akan_key"
+        const val KEY_AKAN_DIALECT = "akan_dialect"
         const val KEY_ONBOARDED = "onboarded"
         const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         const val KEY_CLOSE_WHEN_ACTIVE = "close_when_active"

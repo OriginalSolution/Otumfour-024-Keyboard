@@ -28,6 +28,8 @@ import android.widget.TextView
 import android.widget.Toast
 import gh.otumfour.o24.ai.AiClient
 import gh.otumfour.o24.ai.AiResult
+import gh.otumfour.o24.ai.AkanClient
+import gh.otumfour.o24.ai.AkanText
 import gh.otumfour.o24.data.ClipboardHistory
 import gh.otumfour.o24.data.LearnedWords
 import gh.otumfour.o24.data.O24Settings
@@ -53,6 +55,8 @@ import androidx.core.view.WindowInsetsCompat
 import gh.otumfour.o24.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -101,6 +105,11 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     private var pendingExtra: String? = null
     private val rejected = HashSet<String>()
     private var lastChar = ""
+    /** Akan API ɛ/ɔ fixes shown in the strip. A slot with a phrase here replaces [akanPhrase]. */
+    private val akanSlots = arrayOfNulls<String>(3)
+    private var akanPhrase: String? = null
+    private var akanApplied: String? = null
+    private var akanJob: Job? = null
     private var lastCharAt = 0L
 
     override fun onCreate() {
@@ -171,6 +180,23 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         popup?.dismiss()
         clearTransientUi()
         super.onFinishInputView(finishingInput)
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        // Text can change without our keys (paste, a hardware keyboard). Check it for ɛ/ɔ too.
+        try {
+            if (newSelStart == newSelEnd) scheduleAkan()
+        } catch (error: Throwable) {
+            Log.e(TAG, "Akan check failed", error)
+        }
     }
 
     private fun clearTransientUi() {
@@ -767,6 +793,8 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         ranked = emptyList()
         shown = listOf(null, null, null)
         suggestionViews.forEach { it.text = "" }
+        clearAkan()
+        scheduleAkan()
         reloadKeyboard()
     }
 
@@ -829,6 +857,10 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         val row = toneRow ?: return
         row.removeAllViews()
         showChoices()
+        // Akan API translate sits beside the o24-ai languages. It opens a dialect picker.
+        row.addView(pill("Twi · Akan API").also { button ->
+            button.setOnClickListener { showAkanDialects(text) }
+        }, marginStart())
         KeyboardLanguage.entries.forEach { language ->
             row.addView(pill(language.shortLabel).also { button ->
                 button.setOnClickListener {
@@ -838,6 +870,42 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             }, marginStart())
         }
         showStatus("Translate into…")
+    }
+
+    private fun showAkanDialects(text: String) {
+        val row = toneRow ?: return
+        row.removeAllViews()
+        showChoices()
+        AkanClient.DIALECTS.forEach { dialect ->
+            val label = AkanClient.dialectLabel(dialect) + if (dialect == settings.akanDialect) " ✓" else ""
+            row.addView(pill(label).also { button ->
+                button.setOnClickListener {
+                    hideChoices()
+                    if (dialect != settings.akanDialect) store.update { it.copy(akanDialect = dialect) }
+                    runAkanTranslate(text, source = "en", target = "tw", dialect = dialect)
+                }
+            }, marginStart())
+        }
+        row.addView(pill("Twi → English").also { button ->
+            button.setOnClickListener {
+                hideChoices()
+                runAkanTranslate(text, source = "tw", target = "en", dialect = akanDialect())
+            }
+        }, marginStart())
+        showStatus("Akan API: pick a dialect.")
+    }
+
+    private fun runAkanTranslate(text: String, source: String, target: String, dialect: String) {
+        val target0 = captureTarget() ?: return
+        showStatus("Translating with the Akan API (${AkanClient.dialectLabel(dialect)})…")
+        val snapshot = settings
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { AkanClient(snapshot).translate(text, source, target, dialect) }
+                    .getOrElse { AiResult.Unavailable("Could not reach the Akan API.") }
+            }
+            applyAi(target0, result)
+        }
     }
 
     private fun showChoices() {
@@ -932,6 +1000,8 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     }
 
     private fun refreshSuggestions() {
+        clearAkan()
+        scheduleAkan()
         if (suppressSuggest) {
             suggestionViews.forEach { it.text = "" }
             return
@@ -962,6 +1032,10 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     }
 
     private fun applyShown(index: Int) {
+        akanSlots.getOrNull(index)?.let { replacement ->
+            applyAkan(replacement)
+            return
+        }
         val suggestion = shown.getOrNull(index) ?: return
         val ic = currentInputConnection ?: return
         val word = currentWord()
@@ -983,6 +1057,106 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         learned.learn(settings.language.code, written)
         swipeCommitted = null
         finishWord()
+    }
+
+    private fun akanDialect(): String = when (settings.language) {
+        KeyboardLanguage.AKUAPEM -> "akuapem"
+        KeyboardLanguage.FANTE -> "fante"
+        KeyboardLanguage.ASANTE -> "asante"
+        else -> settings.akanDialect
+    }
+
+    private fun typingTwi(): Boolean = settings.language in setOf(
+        KeyboardLanguage.ASANTE,
+        KeyboardLanguage.AKUAPEM,
+        KeyboardLanguage.FANTE,
+    )
+
+    /** Debounced normalize of the phrase before the cursor. A failed call falls back to on-device rules. */
+    private fun scheduleAkan() {
+        akanJob?.cancel()
+        if (!settings.akanFix || suppressSuggest) return
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(160, 0)?.toString().orEmpty()
+        val phrase = AkanText.phraseBeforeCursor(before)
+        if (phrase.isBlank() || phrase == akanApplied) return
+        if (!typingTwi() && !AkanText.looksLikeAsciiTwi(phrase)) return
+        val dialect = akanDialect()
+        val snapshot = settings
+        akanJob = scope.launch {
+            delay(AKAN_DEBOUNCE_MS)
+            val fix = withContext(Dispatchers.IO) {
+                runCatching { AkanClient(snapshot).normalize(phrase, dialect) }.getOrNull()
+                    ?: AkanText.offline(phrase)
+            }
+            val now = currentInputConnection?.getTextBeforeCursor(phrase.length, 0)?.toString()
+            if (now != phrase) return@launch
+            showAkan(phrase, fix)
+        }
+    }
+
+    private fun showAkan(phrase: String, fix: AkanText.Fix) {
+        val changed = fix.changed(phrase)
+        if (!changed && fix.alternatives.isEmpty()) return
+        if (suggestionViews.size < 3) return
+        clearAkan()
+        akanPhrase = phrase
+        if (changed) {
+            setAkanSlot(0, fix.text, fix.text, primary = true)
+            fix.alternatives.take(2).forEachIndexed { i, alt -> setAkanSlot(1 + i, alt.word, alt.phrase, primary = false) }
+        } else {
+            fix.alternatives.take(2).forEachIndexed { i, alt -> setAkanSlot(2 - i, alt.word, alt.phrase, primary = false) }
+        }
+        Log.i(TAG, "Akan fix from ${if (fix.fromServer) "Akan API" else "on-device rules"}")
+    }
+
+    private fun setAkanSlot(index: Int, label: String, replacement: String, primary: Boolean) {
+        val view = suggestionViews.getOrNull(index) ?: return
+        akanSlots[index] = replacement
+        shown = shown.toMutableList().also { list -> if (index < list.size) list[index] = null }
+        view.text = label
+        view.maxLines = 1
+        view.ellipsize = android.text.TextUtils.TruncateAt.START
+        view.contentDescription = "Akan fix: $label"
+        (view.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
+            params.weight = if (primary) 2f else 1f
+            view.layoutParams = params
+        }
+        styleChip(view, primary)
+    }
+
+    private fun clearAkan() {
+        val had = akanPhrase != null
+        akanSlots.fill(null)
+        akanPhrase = null
+        if (!had) return
+        suggestionViews.forEach { view ->
+            view.ellipsize = null
+            view.contentDescription = null
+            (view.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
+                params.weight = 1f
+                view.layoutParams = params
+            }
+        }
+    }
+
+    private fun applyAkan(replacement: String) {
+        val phrase = akanPhrase ?: return
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(phrase.length, 0)?.toString()
+        if (before != phrase) {
+            refreshSuggestions()
+            return
+        }
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(phrase.length, 0)
+        ic.commitText(replacement, 1)
+        ic.endBatchEdit()
+        akanApplied = replacement
+        undo = null
+        swipeCommitted = null
+        clearAkan()
+        refreshSuggestions()
     }
 
     /** Debug strokes: logcat tag O24Glide, and the same text in filesDir/o24-glide.txt. */
@@ -1351,6 +1525,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
 
     private companion object {
         const val TAG = "O24IME"
+        const val AKAN_DEBOUNCE_MS = 300L
         const val EMOJI_PREFS = "o24_emoji"
         const val EMOJI_KEY = "recent"
         const val VOICE_PREFS = "o24_voice"
