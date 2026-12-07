@@ -1,90 +1,160 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Otumfour · 024</title>
-  <meta name="description" content="Otumfour is an Android keyboard for English and Ghanaian languages, made in honour of the Asantehene.">
-  <link rel="icon" href="icon.png">
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #07080C;
-      color: #F4F6FB;
-      font: 18px/1.5 Georgia, "Times New Roman", serif;
-    }
-    header, main, footer { max-width: 42rem; margin: 0 auto; padding: 1.25rem; }
-    .rule { height: 8px; display: flex; }
-    .rule span { flex: 1; }
-    h1 { font-size: 2.4rem; color: #F0C94A; margin: 0.4rem 0; }
-    h2 { color: #FFB703; font-size: 1.4rem; margin-top: 2rem; }
-    a { color: #F0C94A; }
-    .brand { display: flex; gap: 1rem; align-items: center; }
-    .brand img { width: 84px; height: 84px; border-radius: 18px; }
-    .tag { letter-spacing: 0.08em; color: #CDBF98; margin: 0; }
-    .card {
-      background: #12151C;
-      border: 1px solid #F0C94A;
-      border-radius: 16px;
-      padding: 1rem 1.1rem;
-      margin: 0.8rem 0;
-    }
-    ul { padding-left: 1.2rem; }
-    .button {
-      display: inline-block;
-      background: #F0C94A;
-      color: #1A1408;
-      text-decoration: none;
-      font-weight: bold;
-      border-radius: 999px;
-      padding: 0.7rem 1.1rem;
-      margin-top: 0.6rem;
-    }
-    footer { color: #949BAB; font-size: 0.95rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otumfour · 024 · Type ɛ. Type ɔ. Type Twi.</title>
+<meta name="description" content="Otumfour is an Android keyboard for Twi and the languages of Ghana. It puts ɛ and ɔ on the keys, fixes Twi spelling with one tap, and translates into Asante, Akuapem or Fante when you ask.">
+<meta name="theme-color" content="#0a0b0a">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:title" content="Otumfour · 024">
+<meta property="og:description" content="Type ɛ. Type ɔ. Type Twi. An Android keyboard for Twi and the languages of Ghana.">
+<meta property="og:image" content="https://otumfour.com/icon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/gk/fonts/06f2e4ae1f.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/gk/fonts/80da0c632b.woff2" crossorigin>
+<link rel="stylesheet" href="assets/gk/fonts.css">
+<link rel="stylesheet" href="assets/gk/gk.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-  <div class="rule" aria-hidden="true">
-    <span style="background:#F0C94A"></span>
-    <span style="background:#111111"></span>
-    <span style="background:#3DDC97"></span>
-    <span style="background:#E11D2E"></span>
-    <span style="background:#F0C94A"></span>
+<a class="skip" href="#spell">Skip to content</a>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Otumfour, 024"><img src="icon.png" alt="" width="28" height="28"><span>Otumfour</span><em>024</em></a>
+  <nav aria-label="Sections"><a href="#spell">Spelling</a><a href="#keys">Features</a><a href="#themes">Themes</a><a href="#privacy">Privacy</a></nav>
+  <a class="pill" href="#get">Google Play</a>
+</header>
+
+<main id="top">
+<section class="hero" id="hero">
+  <div class="glyphs" aria-hidden="true"><span>ɛ</span><span>ɔ</span></div>
+  <div class="hero-copy">
+    <p class="eyebrow mono">024 / Android keyboard for Twi and the languages of Ghana</p>
+    <h1>Type <b>ɛ</b>.<br>Type <b>ɔ</b>.<br>Type Twi.</h1>
+    <p class="lede">Otumfour puts the letters of Twi right on the keys, fixes the spelling while you text, and translates between Asante, Akuapem and Fante when you ask.</p>
+    <div class="cta"><span class="btn soon"><i aria-hidden="true"></i>Coming soon to Google Play</span><span class="mono hint">Try it: press <kbd>[</kbd> for ɛ and <kbd>]</kbd> for ɔ</span><span class="mono hint-touch">Try it: tap the keys</span></div>
   </div>
-  <header>
-    <div class="brand">
-      <img src="icon.png" alt="Otumfour app icon">
-      <div>
-        <p class="tag">024</p>
-        <h1>Otumfour</h1>
+  <div class="stage" id="stage">
+    <p class="sr">A demo of the Otumfour keyboard. It types “me pa wo kyew”, offers “kyɛw”, and fixes the line.</p>
+    <div class="rig" id="rig" aria-hidden="true">
+      <div class="field glass"><span class="mono lbl">Message</span><p id="out"></p><span class="chip" id="chip"></span></div>
+      <div class="kb" id="kb"></div>
+    </div>
+  </div>
+  <div class="scrollcue mono" aria-hidden="true">scroll</div>
+</section>
+
+<section class="pin" id="spell" data-scrub>
+  <div class="sticky">
+    <div class="pin-copy">
+      <p class="mono step">01 — Spelling help</p>
+      <h2 class="swap" aria-label="me pa wo kyew becomes me pa wo kyɛw"><span class="before" aria-hidden="true">me pa wo <u>kyew</u></span><span class="after" aria-hidden="true">me pa wo <u>ky<b>ɛ</b>w</u></span></h2>
+      <p>Twi needs two letters most keyboards hide. On Otumfour they sit in a row above the keys. Type the quick way, the way you text a friend, and Otumfour offers the properly spelt line. Tap it and the line is fixed. Words you accept are remembered on your phone.</p>
+      <p class="note">This helper is on by default for Twi, and you can switch it off in settings. While it is on, the line you are typing, up to 120 characters, is sent to our server to be checked and is not kept. It never runs in password or number fields.</p>
+      <div class="meter" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="phone3d"><div class="phone"><img class="s1" src="assets/gk/img/akan-01-typed.jpg" width="600" height="1067" alt="The typed line “Me pa wo kyew, wo ho te sen?” above the Otumfour keyboard, with the plain spellings underlined."><img class="s2" src="assets/gk/img/akan-02-fixed.jpg" width="600" height="1067" alt="The same line fixed to “Me pa wo kyɛw, wo ho te sɛn?”."></div></div>
+  </div>
+</section>
+
+<section class="sec" id="translate">
+  <div class="sec-head"><p class="mono">02 — Translate</p><h2>Write in English.<br>Read it in Twi.</h2></div>
+  <div class="tr-grid">
+    <div class="tr-copy">
+      <p>Choose the dialect you speak at home, Asante, Akuapem or Fante, and Otumfour offers your line in Twi. It only happens when you tap. It never happens in a password box.</p>
+      <div class="dialects" role="list" aria-label="Dialects"><span role="listitem" aria-current="true">Asante</span><span role="listitem">Akuapem</span><span role="listitem">Fante</span></div>
+      <div class="xl glass">
+        <span class="mono">English</span><p>Good morning. How are you today?</p>
+        <p class="arrow" aria-hidden="true">↓ Asante</p>
+        <span class="mono">Twi</span><p class="out">Mema wo akye. Ɛte sɛn?</p>
       </div>
+      <p class="note">The example above is the Asante result. Translation by machine is a helper, not a scholar. It can miss a word. Read it over before you send it.</p>
     </div>
-    <p>An Android keyboard made in honour of the Asantehene. It is not a publication of Manhyia Palace.</p>
-  </header>
-  <main>
-    <p>Otumfour types in English and in languages written in Ghana. Themes, suggestions, and learned words stay on the phone. Rewrite and Translate send text only when you ask.</p>
-    <h2>What it does</h2>
-    <div class="card">
+    <div class="tr-phones">
+      <div class="phone"><img src="assets/gk/img/akan-03-dialect-picker.jpg" width="600" height="1067" loading="lazy" alt="A prompt above the keys reads “pick a dialect”, with Asante selected and Akuapem and Fante beside it."></div>
+      <div class="phone"><img src="assets/gk/img/akan-04-translated.jpg" width="600" height="1067" loading="lazy" alt="The English line “Good morning. How are you today?” has been translated to “Mema wo akye. Ɛte sɛn?”."></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="keys">
+  <div class="sec-head"><p class="mono">03 — On the keys</p><h2>The rest of<br>a good keyboard.</h2></div>
+  <ol class="feat">
+    <li><span class="n mono">01</span><div><h3>Swipe typing</h3><p>Glide a finger across the letters. It switches itself off in password fields.</p></div>
+      <figure class="shot glass"><img src="assets/gk/img/swipe-strip.webp" width="600" height="420" loading="lazy" alt="Word suggestions Hello, Help and Hero above the keys after a swipe."></figure></li>
+    <li><span class="n mono">02</span><div><h3>Quick phrases</h3><p>Greetings and lines you send every day, one tap away.</p></div>
+      <figure class="shot glass"><img src="assets/gk/img/phrases.webp" width="1080" height="575" loading="lazy" alt="The Phrases panel, with “Akwaaba” saved on the phone."></figure></li>
+    <li><span class="n mono">03</span><div><h3>The Manhyia spacebar</h3><p>One spacebar, in gold, that reads Manhyia.</p></div>
+      <div class="pair"><figure class="shot glass"><img src="assets/gk/img/spacebar-night.webp" width="1000" height="333" loading="lazy" alt="A dark spacebar with the word Manhyia in gold."></figure><figure class="shot glass"><img src="assets/gk/img/spacebar-day.webp" width="1000" height="333" loading="lazy" alt="A light spacebar with the word Manhyia in gold."></figure></div></li>
+    <li><span class="n mono">04</span><div><h3>Stickers and emoji</h3><p>Stickers drawn for the keyboard, with emoji and emoticons beside them.</p></div>
+      <figure class="shot glass"><img src="assets/gk/img/stickers-panel.webp" width="900" height="246" loading="lazy" alt="The Stickers tray with Kente, Adinkra and On black groups and a row of gold Adinkra marks."></figure></li>
+    <li><span class="n mono">05</span><div><h3>Made for wide screens</h3><p>On a small phone, a tablet or an unfolded Galaxy Z Fold, one full-width keyboard with one spacebar.</p></div>
+      <figure class="shot glass"><img src="assets/gk/img/tablet10-03-themes.jpg" width="1280" height="800" loading="lazy" alt="Otumfour themes on a ten-inch tablet screen."></figure></li>
+  </ol>
+</section>
+
+<section class="band" aria-hidden="true">
+  <div class="track"><span>Asante Twi</span><span>Akuapem Twi</span><span>Fante</span><span>Ga</span><span>Ewe</span><span>ɛ ɔ ɖ ƒ ɣ ŋ ʋ</span><span>Dagbani</span><span>Dagaare</span><span>Gonja</span><span>Nzema</span><span>Kasem</span><span>Hausa</span><span>Asante Twi</span><span>Akuapem Twi</span><span>Fante</span><span>Ga</span><span>Ewe</span><span>ɛ ɔ ɖ ƒ ɣ ŋ ʋ</span><span>Dagbani</span><span>Dagaare</span><span>Gonja</span><span>Nzema</span><span>Kasem</span><span>Hausa</span></div>
+</section>
+<section class="langs" id="languages">
+  <div class="sec-head" style="padding:0"><p class="mono">04 — Languages</p><h2>Twelve languages,<br>one keyboard.</h2></div>
+  <ul class="lang-list"><li>English</li><li>Asante Twi</li><li>Akuapem Twi</li><li>Fante</li><li>Ga</li><li>Ewe</li><li>Dagbani</li><li>Dagaare</li><li>Gonja</li><li>Nzema</li><li>Kasem</li><li>Hausa</li></ul>
+  <p class="lede2">The extra letters each language writes with are on the keyboard. English is always one tap away.</p>
+  <p class="letters" aria-hidden="true">ɛ ɔ ɖ ƒ ɣ ŋ ʋ</p>
+</section>
+
+<section class="themes" id="themes">
+  <div class="sec-head"><p class="mono">05 — Themes</p><h2>Behind the glass,<br>a theme you choose.</h2></div>
+  <div class="shelf" id="shelf" tabindex="0" role="region" aria-label="Keyboard themes, scroll sideways">
+    <figure><img src="assets/gk/img/th-kente.webp" width="640" height="444" loading="lazy" alt="Kente Vibrant: white keys with a gold border and kente bands."><figcaption class="mono">Kente Vibrant</figcaption></figure>
+    <figure><img src="assets/gk/img/th-adinkra.webp" width="640" height="444" loading="lazy" alt="Adinkra Minimal: charcoal keys with a gold shift and enter."><figcaption class="mono">Adinkra Minimal</figcaption></figure>
+    <figure><img src="assets/gk/img/th-regalia.webp" width="640" height="432" loading="lazy" alt="Gold Regalia: black keys with a gold border."><figcaption class="mono">Gold Regalia</figcaption></figure>
+    <figure><img src="assets/gk/img/th-night.webp" width="640" height="497" loading="lazy" alt="Night: dark keys, a red enter key and the Manhyia spacebar."><figcaption class="mono">Night</figcaption></figure>
+    <figure><img src="assets/gk/img/th-day.webp" width="640" height="497" loading="lazy" alt="Day: light keys with the same red enter key."><figcaption class="mono">Day</figcaption></figure>
+    <figure><img src="assets/gk/img/th-yaa.webp" width="468" height="344" loading="lazy" alt="Yaa Asantewaa: royal purple keys with gold shift and enter."><figcaption class="mono">Yaa Asantewaa</figcaption></figure>
+    <figure><img src="assets/gk/img/th-jersey.webp" width="464" height="344" loading="lazy" alt="Jersey Edition, Asanteman: gold, black and green bands."><figcaption class="mono">Jersey Edition: Asanteman</figcaption></figure>
+  </div>
+  <p class="note shelf-hint">Ten drawn themes, plus pictures faded softly behind the keys. The keys stay easy to read. Seven are shown here.</p>
+</section>
+
+<section class="privacy" id="privacy">
+  <p class="mono">06 — Privacy</p>
+  <div class="priv-grid">
+    <h2>Your words<br>stay yours.</h2>
+    <div>
+      <p class="lead">A keyboard sees everything you write, so here is what happens to it, in plain words.</p>
       <ul>
-        <li>English, Asante Twi, Akuapem Twi, Fante, Ga, Ewe, Dagbani, Dagaare, Gonja, Nzema, Kasem, and Hausa.</li>
-        <li>Themes you can swipe through, with a light picture behind the keys on the photo themes.</li>
-        <li>One full-width keyboard on every screen, including an unfolded fold, and one spacebar. The spacebar reads Manhyia.</li>
-        <li>Swipe typing, suggestions, and words you accept, kept on this phone.</li>
-        <li>Optional Rewrite and Translate. Nothing is sent until you tap a style or a language.</li>
-        <li>Stickers drawn in the app. GIF search, when it is available, sends only the search words.</li>
-        <li>Mic uses the phone’s own speech recogniser. Otumfour does not record the audio itself.</li>
+        <li><b>No ads.</b></li>
+        <li><b>No account.</b></li>
+        <li><b>We do not sell personal information.</b>Most typing never leaves your phone: letters, suggestions, swipe and the words you teach it.</li>
+        <li><b>Only short lines leave, and only for a job.</b>Twi spelling help, Rewrite, Translate and GIF search send a short piece of text to our server. The text is not kept there. Password and number fields never send anything, and you can switch spelling help off.</li>
+        <li><b>Requests carry a random ID and an IP address.</b>The server counts requests with them to limit abuse. The full policy explains this.</li>
       </ul>
+      <a class="priv-link" href="privacy.html">Read the full privacy policy</a>
     </div>
-    <h2>Get the app</h2>
-    <p>The Google Play listing is not published yet. This button is a placeholder for the Otumfour page, package <code>gh.otumfour.o24</code>.</p>
-    <a class="button" href="https://play.google.com/store/apps/details?id=gh.otumfour.o24">Google Play (coming soon)</a>
-    <h2>Privacy and support</h2>
-    <p>Read the <a href="privacy.html">privacy policy</a>. Questions and deletion requests go to <a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a>.</p>
-  </main>
-  <footer>
-    <p>Otumfour is published by Medit USA LTD. Where a number appears in the name, it is written 024.</p>
-  </footer>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <div class="get-card glass">
+    <h2>Get<br>Otumfour</h2>
+    <div class="get-body">
+      <p>The Google Play page is not public yet.</p>
+      <span class="btn soon"><i aria-hidden="true"></i>Coming soon to Google Play</span>
+      <p style="margin-top:26px">Questions, or a request to delete your data: <a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a></p>
+    </div>
+    <p class="honour">Otumfour is made in honour of the Asantehene. It is not a publication of Manhyia Palace. Photographs used as theme backgrounds are credited in the app.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="big" aria-hidden="true">024</div>
+  <div class="foot">
+    <p>Otumfour · 024 · published by Medit USA LTD</p>
+    <p class="mono"><a href="privacy.html">Privacy policy</a> · <a href="mailto:meditusa2023@gmail.com">Contact</a></p>
+  </div>
+</footer>
+<script src="assets/gk/gk.js" defer></script>
 </body>
 </html>
