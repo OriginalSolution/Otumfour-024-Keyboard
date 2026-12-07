@@ -205,4 +205,27 @@
     <string name="akan_key">Akan API key (optional)</string>
     <string name="akan_key_hint">akan_live_…</string>
     <string name="akan_dialect">Twi dialect for translate</string>
+    <!-- Otumfour Plus -->
+    <string name="plus_title">Otumfour Plus</string>
+    <string name="plus_home_blurb">Unlimited translate and rewrite, Plus themes, and the Adinkra pack.</string>
+    <string name="plus_benefits_title">What Plus adds</string>
+    <string name="plus_benefit_ai">Unlimited AI translate and rewrite, with a fair-use limit of 300 a day.</string>
+    <string name="plus_benefit_themes">Every Plus theme for your keyboard.</string>
+    <string name="plus_benefit_adinkra">The full Adinkra sticker pack, in gold or on black.</string>
+    <string name="plus_benefit_free">Typing, Twi spelling fixes, Kente stickers and 5 AI turns a day stay free. No ads, and we never sell what you type.</string>
+    <string name="plus_loading">Loading prices from Google Play…</string>
+    <string name="plus_unavailable">Plans aren\'t available on this device yet. Check that Google Play is signed in, then try again.</string>
+    <string name="plus_subscribe">Join Otumfour Plus</string>
+    <string name="plus_restore">Restore purchase</string>
+    <string name="plus_manage">Manage subscription in Google Play</string>
+    <string name="plus_manage_failed">Open Google Play, then Payments and subscriptions.</string>
+    <string name="plus_checking">Checking with Google Play…</string>
+    <string name="plus_monthly">Monthly</string>
+    <string name="plus_yearly">Yearly</string>
+    <string name="plus_status_active">Otumfour Plus is on. Thank you.</string>
+    <string name="plus_status_pending">Your payment is pending. Plus starts once Google Play confirms it.</string>
+    <string name="plus_status_free">Free plan: %1$d of %2$d AI turns left today.</string>
+    <string name="plus_fine_print">Billed by Google Play. Renews automatically until you cancel in Google Play. Prices are shown in your currency, including any taxes.</string>
+    <string name="plus_theme_unlock">Plus theme · Unlock</string>
+    <string name="plus_ai_card_title">Today\'s AI turns</string>
 </resources>

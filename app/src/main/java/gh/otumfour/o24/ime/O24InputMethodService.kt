@@ -111,13 +111,31 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     private var akanApplied: String? = null
     private var akanJob: Job? = null
     private var lastCharAt = 0L
+    private val plus by lazy { gh.otumfour.o24.billing.PlusStore(this) }
+
+    /** Settings with the theme held to what this install may use (premium themes need Plus). */
+    private fun gatedSettings(): gh.otumfour.o24.data.O24Settings {
+        val raw = store.get()
+        val grandfathered = plus.grandfatheredTheme(raw.theme.storage)
+        val theme = gh.otumfour.o24.billing.PlusGate.effectiveTheme(raw.theme, plus.isPlus(), grandfathered)
+        return if (theme == raw.theme) raw else raw.copy(theme = theme)
+    }
+
+    private fun canUseTheme(theme: ThemeId): Boolean =
+        gh.otumfour.o24.billing.PlusGate.canUse(theme, plus.isPlus(), plus.grandfatheredTheme(store.get().theme.storage))
+
+    private fun openPlus() {
+        launchExternal(Intent(this, gh.otumfour.o24.ui.PlusActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun onAllowance(allowance: gh.otumfour.o24.billing.AiAllowance) = plus.saveAllowance(allowance)
 
     override fun onCreate() {
         super.onCreate()
         try {
             store = SettingsStore(this)
             learned = LearnedWords(this)
-            settings = store.get()
+            settings = gatedSettings()
             window?.window?.let { imeWindow ->
                 // API 36 ignores the old opt-out. Pad the input view ourselves.
                 WindowCompat.setDecorFitsSystemWindows(imeWindow, false)
@@ -129,6 +147,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             }
             getSharedPreferences(SettingsStore.NAME, MODE_PRIVATE)
                 .registerOnSharedPreferenceChangeListener(this)
+            runCatching { gh.otumfour.o24.billing.PlusBilling.refreshQuietly(this) }
         } catch (error: Throwable) {
             rememberFailure("onCreate", error)
         }
@@ -142,7 +161,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        settings = store.get()
+        settings = gatedSettings()
         reloadKeyboard()
     }
 
@@ -158,7 +177,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         try {
-            if (::store.isInitialized) settings = store.get()
+            if (::store.isInitialized) settings = gatedSettings()
             enterLabel = enterLabel(info)
             suppressSuggest = isPassword(info) || isNumber(info)
             page = if (isNumber(info)) BoardPage.NUMPAD else BoardPage.LETTERS
@@ -237,7 +256,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
     }
 
     private fun createKeyboard(): View {
-        if (::store.isInitialized) settings = store.get()
+        if (::store.isInitialized) settings = gatedSettings()
         val colors = colorsFor(settings.theme)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -317,7 +336,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             column.addView(board, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         scope.launch(Dispatchers.IO) {
-            val reply = GifClient.search("")
+            val reply = GifClient.search("", settings.akanClientId)
             withContext(Dispatchers.Main) {
                 gifEnabled = reply is GifReply.Ready
                 if (reply is GifReply.MissingKey) {
@@ -453,19 +472,19 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         override fun edit(command: String) = editText(command)
         override fun setHand(hand: String) {
             store.update { it.copy(hand = hand) }
-            settings = store.get()
+            settings = gatedSettings()
             reloadKeyboard()
         }
         override fun setScale(scale: Float) {
             store.update { it.copy(keyboardScale = scale.coerceIn(0.8f, 1.35f)) }
-            settings = store.get()
+            settings = gatedSettings()
             reloadKeyboard()
         }
         override fun currentScale() = settings.keyboardScale
         override fun toolbarOrder() = ToolbarItem.parse(settings.toolbar)
         override fun saveToolbar(order: List<ToolbarItem>) {
             store.update { it.copy(toolbar = ToolbarItem.join(order)) }
-            settings = store.get()
+            settings = gatedSettings()
         }
         override fun clips() = ClipboardHistory(this@O24InputMethodService)
         override fun recentEmoji(): List<String> {
@@ -482,7 +501,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         override fun gifEnabled() = gifEnabled
         override fun loadGifs(query: String) {
             scope.launch(Dispatchers.IO) {
-                val reply = GifClient.search(query)
+                val reply = GifClient.search(query, settings.akanClientId)
                 withContext(Dispatchers.Main) {
                     when (reply) {
                         is GifReply.Ready -> boardController?.showGifHits(reply.hits)
@@ -507,6 +526,8 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
                 }
             }
         }
+        override fun plusActive(): Boolean = plus.isPlus()
+        override fun openPlus() = this@O24InputMethodService.openPlus()
         override fun insertSticker(id: String) {
             val onBlack = id.endsWith("#black")
             val symbolId = id.removeSuffix("#black")
@@ -901,7 +922,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         val snapshot = settings
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching { AkanClient(snapshot).translate(text, source, target, dialect) }
+                runCatching { AkanClient(snapshot, plus.serverToken(), ::onAllowance).translate(text, source, target, dialect) }
                     .getOrElse { AiResult.Unavailable("Could not reach the Akan API.") }
             }
             applyAi(target0, result)
@@ -955,11 +976,42 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         when (result) {
             is AiResult.Ok -> {
                 replace(target, result.text)
-                showStatus(result.text)
+                showStatus(freeUsesNote() ?: result.text)
                 refreshSuggestions()
             }
-            is AiResult.Unavailable -> showAiProblem(result.message)
+            is AiResult.Unavailable -> if (result.upsell) showPlusUpsell(result.message) else showAiProblem(result.message)
         }
+    }
+
+    /** "2 free AI turns left today", shown when the free allowance is nearly spent. */
+    private fun freeUsesNote(): String? {
+        if (plus.isPlus() || AiClient.usesCustom(settings)) return null
+        val left = plus.allowance()?.takeIf { it.plan == "free" }?.remainingOn(gh.otumfour.o24.billing.PlusStore.today()) ?: return null
+        return when {
+            left > 2 -> null
+            left == 1 -> "1 free AI turn left today."
+            else -> "$left free AI turns left today."
+        }
+    }
+
+    private fun showPlusUpsell(message: String) {
+        val row = toneRow
+        if (row == null) {
+            showAiProblem(message)
+            return
+        }
+        row.removeAllViews()
+        showChoices()
+        row.addView(pill("Otumfour Plus").also { button ->
+            button.setOnClickListener {
+                hideChoices()
+                openPlus()
+            }
+        }, marginStart())
+        row.addView(pill("Not now").also { button ->
+            button.setOnClickListener { hideChoices() }
+        }, marginStart())
+        showStatus(message)
     }
 
     private fun showAiProblem(message: String) {
@@ -972,7 +1024,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         return null
     }
 
-    private fun client() = AiClient(settings)
+    private fun client() = AiClient(settings, plus.serverToken(), ::onAllowance)
 
     private fun captureTarget(): EditTarget? {
         val ic = currentInputConnection ?: return null
@@ -1264,7 +1316,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         val index = enabled.indexOf(settings.language).let { if (it < 0) 0 else it }
         val next = enabled[(index + 1) % enabled.size]
         store.update { it.copy(language = next) }
-        settings = store.get()
+        settings = gatedSettings()
         reloadKeyboard()
         refreshSuggestions()
     }
@@ -1280,7 +1332,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             column.addView(pill(language.label).also { button ->
                 button.setOnClickListener {
                     store.update { it.copy(language = language) }
-                    settings = store.get()
+                    settings = gatedSettings()
                     popup?.dismiss()
                     reloadKeyboard()
                     refreshSuggestions()
@@ -1385,9 +1437,24 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
             maxLines = 2
             setPadding(dp(2), dp(4), dp(2), 0)
         }, LinearLayout.LayoutParams(dp(108), LinearLayout.LayoutParams.WRAP_CONTENT))
+        if (!canUseTheme(theme)) {
+            card.alpha = 0.92f
+            card.addView(TextView(this).apply {
+                text = "Plus"
+                setTextColor(Color.parseColor("#F0C94A"))
+                textSize = 11f
+                setPadding(dp(2), dp(2), dp(2), 0)
+            })
+        }
         card.setOnClickListener {
+            if (!canUseTheme(theme)) {
+                themeDialog?.dismiss()
+                popup?.dismiss()
+                openPlus()
+                return@setOnClickListener
+            }
             store.update { it.copy(theme = theme) }
-            settings = store.get()
+            settings = gatedSettings()
             themeDialog?.dismiss()
             popup?.dismiss()
             reloadKeyboard()

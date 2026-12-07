@@ -126,6 +126,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (!::store.isInitialized) return
+        runCatching { gh.otumfour.o24.billing.PlusBilling.refreshQuietly(this, everyMs = 30 * 60_000L) }
+        themeCarousel?.refreshPlus()
+        bindAiAllowance()
         continueImeSetup()
     }
 
@@ -446,12 +449,13 @@ class MainActivity : AppCompatActivity() {
             Triple(R.string.settings_ai, R.string.home_ai_blurb, 4),
             Triple(R.string.settings_learned, R.string.home_learned_blurb, 5),
             Triple(R.string.settings_about, R.string.home_about_blurb, 6),
+            Triple(R.string.plus_title, R.string.plus_home_blurb, PLUS_CARD),
         )
         val columns = HomeLayout.cardColumns(resources.configuration.screenWidthDp)
         cards.chunked(columns).forEach { pair ->
             val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
             pair.forEach { (title, blurb, index) ->
-                row.addView(homeCard(getString(title), getString(blurb)) { openSection(index) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                row.addView(homeCard(getString(title), getString(blurb)) { if (index == PLUS_CARD) openPlus() else openSection(index) }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     marginEnd = dp(6)
                     marginStart = dp(6)
                     topMargin = dp(8)
@@ -912,6 +916,9 @@ class MainActivity : AppCompatActivity() {
         addView(toggleCard(getString(R.string.ai_toggle), getString(R.string.ai_friendly), settings.aiEnabled) { checked ->
             store.update { it.copy(aiEnabled = checked) }
         })
+        aiAllowanceSlot = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+        addView(aiAllowanceSlot)
+        bindAiAllowance()
         addView(exampleCard(getString(R.string.ai_example_formal_title), getString(R.string.ai_example_formal_body)))
         addView(exampleCard(getString(R.string.ai_example_short_title), getString(R.string.ai_example_short_body)))
         addView(exampleCard(getString(R.string.ai_example_twi_title), getString(R.string.ai_example_twi_body)))
@@ -923,6 +930,32 @@ class MainActivity : AppCompatActivity() {
         developerBox = developerCard()
         addView(developerBox)
         developerBox?.visibility = if (store.isDeveloper()) View.VISIBLE else View.GONE
+    }
+
+    private var aiAllowanceSlot: LinearLayout? = null
+
+    private fun openPlus() = startActivity(Intent(this, PlusActivity::class.java))
+
+    /** Free AI turns left today, with the way to Plus. Plus members see that it's on. */
+    private fun bindAiAllowance() {
+        val slot = aiAllowanceSlot ?: return
+        slot.removeAllViews()
+        val plus = gh.otumfour.o24.billing.PlusStore(this)
+        val active = plus.isPlus()
+        val text = if (active) getString(R.string.plus_status_active)
+        else getString(R.string.plus_status_free, plus.freeUsesLeft(), gh.otumfour.o24.billing.PlusCatalog.FREE_AI_PER_DAY)
+        val card = o24Card(this) {
+            addView(TextView(this@MainActivity).apply {
+                this.text = getString(R.string.plus_ai_card_title)
+                setTextColor(o24Color(O24Color.GOLD))
+                textSize = 15f
+                typeface = Typeface.create("serif", Typeface.BOLD)
+            })
+            addView(bodyText(this@MainActivity, text).apply { setPadding(0, dp(4), 0, dp(8)) })
+            if (!active) addView(goldAction(getString(R.string.plus_title)) { openPlus() })
+        }
+        marginBelow(card, 8)
+        slot.addView(card)
     }
 
     private fun exampleCard(title: String, body: String): View {
@@ -1188,6 +1221,7 @@ class MainActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val PLUS_CARD = 100
         const val EXTRA_AFTER_ONBOARDING = "from_onboarding"
         const val EXTRA_PAGE = "page"
         const val EXTRA_OPEN = "open"

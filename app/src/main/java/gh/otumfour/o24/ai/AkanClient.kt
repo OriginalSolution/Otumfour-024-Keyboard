@@ -14,7 +14,11 @@ import java.net.URL
  * the gateway rejects conflicting keys. `x-client-id` is a random per-install id.
  * The base URL comes from settings, or BuildConfig.AKAN_API_URL.
  */
-class AkanClient(private val settings: O24Settings) {
+class AkanClient(
+    private val settings: O24Settings,
+    private val plusToken: String = "",
+    private val onAllowance: (gh.otumfour.o24.billing.AiAllowance) -> Unit = {},
+) {
     val baseUrl: String get() = resolveBaseUrl(settings)
 
     /** Returns null when the request failed. Callers fall back to [AkanText.offline]. */
@@ -38,7 +42,11 @@ class AkanClient(private val settings: O24Settings) {
                 .put("source", source)
                 .put("target", target)
                 .put("dialect", dialect)
-            val body = post("/v1/translate", payload, TRANSLATE_TIMEOUT)
+            val reply = postFull("/v1/translate", payload, TRANSLATE_TIMEOUT)
+            if (AiClient.isFreeQuota(reply.first, reply.second)) {
+                return AiResult.Unavailable(AiClient.FREE_QUOTA_MESSAGE, upsell = true)
+            }
+            val body = reply.second.takeIf { reply.first in 200..299 }
                 ?: return AiResult.Unavailable("The Akan API could not translate that.")
             val out = JSONObject(body).optString("text").trim()
             if (out.isEmpty()) AiResult.Unavailable("The Akan API returned an empty reply.") else AiResult.Ok(out)
@@ -47,18 +55,24 @@ class AkanClient(private val settings: O24Settings) {
         }
     }
 
-    private fun post(path: String, payload: JSONObject, timeout: Int): String? {
+    private fun post(path: String, payload: JSONObject, timeout: Int): String? =
+        postFull(path, payload, timeout).let { (code, body) -> body.takeIf { code in 200..299 } }
+
+    private fun postFull(path: String, payload: JSONObject, timeout: Int): Pair<Int, String> {
         val connection = URL(endpoint(baseUrl, path)).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
             headers(settings).forEach { (name, value) -> connection.setRequestProperty(name, value) }
+            // The Plus token only goes to Otumfour's own server, never to a custom address.
+            if (plusToken.isNotBlank() && settings.akanUrl.isBlank()) connection.setRequestProperty("x-otumfour-plus", plusToken)
             connection.doOutput = true
             connection.connectTimeout = timeout
             connection.readTimeout = timeout
             connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
-            if (code !in 200..299) return null
-            return connection.inputStream.bufferedReader().use { it.readText() }
+            if (path.endsWith("/translate")) AiClient.reportAllowance(connection, onAllowance)
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            return code to (stream?.bufferedReader()?.use { it.readText() }.orEmpty())
         } finally {
             connection.disconnect()
         }

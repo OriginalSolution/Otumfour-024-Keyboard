@@ -43,9 +43,13 @@ class AkanClientTest {
     }
 
     @Test
-    fun defaultAuthIsThePublishableKeyInBothHeaders() {
+    fun defaultAuthIsThePublicClientKeyInBothHeaders() {
         val headers = AkanClient.headers(settings()).toMap()
-        assertTrue(BuildConfig.AKAN_API_KEY.startsWith("sb_publishable_"))
+        assertTrue(BuildConfig.AKAN_API_KEY.startsWith("otm_pub_"))
+        assertEquals(BuildConfig.O24_AI_ANON, BuildConfig.AKAN_API_KEY)
+        assertEquals("https://api.otumfour.com/akan-api", BuildConfig.AKAN_API_URL)
+        assertEquals("https://api.otumfour.com/o24-ai", BuildConfig.O24_AI_URL)
+        assertEquals("https://api.otumfour.com/o24-gif", BuildConfig.O24_GIF_URL)
         assertEquals("Bearer ${BuildConfig.AKAN_API_KEY}", headers["Authorization"])
         assertEquals(BuildConfig.AKAN_API_KEY, headers["apikey"])
         assertEquals("otf-test1234", headers["x-client-id"])

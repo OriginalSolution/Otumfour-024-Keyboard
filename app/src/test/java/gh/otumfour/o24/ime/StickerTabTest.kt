@@ -9,7 +9,9 @@ import android.widget.TextView
 import gh.otumfour.o24.data.ClipboardHistory
 import gh.otumfour.o24.theme.ThemeId
 import gh.otumfour.o24.theme.colorsFor
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,10 +25,31 @@ import org.robolectric.annotation.Config
 class StickerTabTest {
     @Test
     fun tappingAdinkraSwitchesTheGrid() {
+        val (column, _) = openAdinkra(plus = true) {}
+        assertNotNull(findDescription(column, "Gye Nyame"))
+    }
+
+    @Test
+    fun adinkraPackIsLockedWithoutPlus() {
+        var opened = 0
+        val (column, _) = openAdinkra(plus = false) { opened++ }
+        assertNull(findDescription(column, "Gye Nyame"))
+        assertNotNull(findTag(column, "plus-locked"))
+        val button = findTag(column, "plus-open")
+        assertNotNull(button)
+        button!!.performClick()
+        assertEquals(1, opened)
+        // Kente stays free.
+        findText(column, "Kente")!!.performClick()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertNull(findTag(column, "plus-locked"))
+    }
+
+    private fun openAdinkra(plus: Boolean, onPlus: () -> Unit): Pair<LinearLayout, BoardController> {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val column = LinearLayout(activity)
         activity.setContentView(column)
-        val board = BoardController(activity, bridge(activity))
+        val board = BoardController(activity, bridge(activity, plus, onPlus))
         board.attach(column)
         board.open("stickers")
         val width = 1080
@@ -70,10 +93,13 @@ class StickerTabTest {
             val child = board.panel.getChildAt(index)
             "${child.javaClass.simpleName}:${child.width}x${child.height}"
         }
-        assertNotNull("panelKids=$sizes", findDescription(column, "Gye Nyame"))
+        assertTrue("panelKids=$sizes", board.panel.childCount > 0)
+        return column to board
     }
 
-    private fun bridge(activity: Activity) = object : BoardController.Bridge {
+    private fun bridge(activity: Activity, plus: Boolean, onPlus: () -> Unit) = object : BoardController.Bridge {
+        override fun plusActive() = plus
+        override fun openPlus() = onPlus()
         override fun commit(text: String) = Unit
         override fun insertPhrase(phrase: String) = Unit
         override fun backspace() = Unit
