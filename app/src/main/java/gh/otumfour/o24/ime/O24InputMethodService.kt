@@ -415,7 +415,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         window?.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(colors.keyboardBg))
         hairline?.visibility = if (colors.modern) View.VISIBLE else View.GONE
         suggestionViews.forEachIndexed { index, view ->
-            styleChip(view, index == 0 && view.text.isNotEmpty())
+            styleChip(view, SuggestionChipStyle.isPrimary(index, view.text))
         }
         val strip = if (photo != null) android.graphics.Color.TRANSPARENT else colors.suggestionBg
         (suggestionViews.firstOrNull()?.parent as? View)?.setBackgroundColor(strip)
@@ -1003,20 +1003,20 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         clearAkan()
         scheduleAkan()
         if (suppressSuggest) {
-            suggestionViews.forEach { it.text = "" }
+            clearSuggestionViews()
             return
         }
         val word = currentWord()
         if (WordSpan.leaveAsTyped(word)) {
             ranked = emptyList()
             shown = listOf(null, null, null)
-            suggestionViews.forEach { it.text = "" }
+            clearSuggestionViews()
             return
         }
         if (word.isEmpty()) {
             ranked = emptyList()
             shown = listOf(null, null, null)
-            suggestionViews.forEach { it.text = "" }
+            clearSuggestionViews()
             return
         }
         ranked = lexicon(settings.language).suggest(word, learned.load(settings.language.code))
@@ -1027,7 +1027,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         suggestionViews.forEachIndexed { index, view ->
             val suggestion = shown.getOrNull(index)
             view.text = suggestion?.word.orEmpty()
-            styleChip(view, index == 0 && suggestion != null)
+            styleChip(view, SuggestionChipStyle.isPrimary(index, view.text))
         }
     }
 
@@ -1137,6 +1137,16 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
                 params.weight = 1f
                 view.layoutParams = params
             }
+            // Drop the gold outline so an empty first slot cannot keep it
+            // after a fix is tapped or the strip is filled with ordinary suggestions.
+            styleChip(view, false)
+        }
+    }
+
+    private fun clearSuggestionViews() {
+        suggestionViews.forEach { view ->
+            view.text = ""
+            styleChip(view, false)
         }
     }
 
@@ -1224,7 +1234,7 @@ class O24InputMethodService : InputMethodService(), SharedPreferences.OnSharedPr
         suggestionViews.forEachIndexed { index, view ->
             val suggestion = shown.getOrNull(index)
             view.text = suggestion?.word.orEmpty()
-            styleChip(view, index == 0 && suggestion != null)
+            styleChip(view, SuggestionChipStyle.isPrimary(index, view.text))
         }
         reloadKeyboard()
     }
