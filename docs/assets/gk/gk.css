@@ -91,7 +91,7 @@ border:1px solid rgba(255,255,255,.25);box-shadow:0 0 0 8px rgba(255,255,255,.04
 
 /* subtle page grid */
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-background-image:linear-gradient(rgba(236,230,214,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(236,230,214,.045) 1px,transparent 1px);
+background-image:linear-gradient(rgba(236,230,214,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(236,230,214,.065) 1px,transparent 1px);
 background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 30%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 90% 80% at 50% 30%,#000 30%,transparent 100%)}
 body{position:relative;z-index:0;background:var(--ink)}
 .btn.soon{display:inline-flex;align-items:center;gap:10px;background:var(--glass);color:var(--bone);border:1px solid var(--edge);box-shadow:none;cursor:default;
@@ -154,11 +154,11 @@ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 /* THEMES */
 .themes{padding:130px 0 120px;border-top:1px solid rgba(255,255,255,.08)}
 .themes .sec-head{padding:0 var(--pad)}
-.shelf{display:flex;gap:22px;overflow-x:auto;padding:30px var(--pad) 40px;scroll-snap-type:x mandatory;scrollbar-width:none;perspective:1600px}
+.shelf{display:flex;gap:22px;align-items:flex-start;overflow-x:auto;padding:30px var(--pad) 40px;scroll-snap-type:x mandatory;scrollbar-width:none;perspective:1600px}
 .shelf::-webkit-scrollbar{display:none}
 .shelf figure{flex:0 0 clamp(250px,30vw,420px);scroll-snap-align:start;padding:10px;border-radius:26px;background:var(--glass);border:1px solid var(--edge);
 transform:rotateY(var(--ry,0deg));transition:transform .4s}
-.shelf img{border-radius:16px;width:100%;aspect-ratio:640/470;object-fit:cover;background:#000}
+.shelf img{border-radius:16px;width:100%;height:auto;background:#000}
 .shelf figcaption{padding:12px 6px 2px;text-transform:none;font-size:13px}
 .shelf-hint{padding:0 var(--pad)}
 
@@ -186,7 +186,7 @@ transform:rotateY(var(--ry,0deg));transition:transform .4s}
 
 /* FOOTER */
 footer{position:relative;padding:40px var(--pad) 40px;overflow:hidden;border-top:1px solid rgba(255,255,255,.08)}
-.big{font:700 clamp(120px,34vw,520px)/.8 var(--disp);letter-spacing:-.05em;color:transparent;
+.big{font:800 clamp(120px,36vw,560px)/.8 var(--text);letter-spacing:-.05em;color:transparent;
 background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.02));-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1px rgba(255,255,255,.18)}
 .foot{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-top:20px;color:var(--mute);font-size:14px}
 .foot a{color:var(--bone)}
@@ -233,7 +233,7 @@ background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.02));-
  .langs{padding:60px var(--pad) 80px}
  .btn.soon{width:100%;justify-content:center}
 }
-@media (max-width:360px){.pill{padding:7px 10px;font-size:13px}.brand em{display:none}.nav{gap:10px}.lang-list li{padding:12px}}
+@media (max-width:350px){.pill{padding:7px 10px;font-size:13px}.brand em{display:none}.nav{gap:10px}.lang-list li{padding:12px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}.track{animation:none!important}.js .rv{opacity:1;transform:none}}
 .btn.soon:hover{background:var(--glass)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
