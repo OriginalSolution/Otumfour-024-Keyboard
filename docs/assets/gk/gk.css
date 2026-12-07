@@ -213,6 +213,7 @@ background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.02));-
  .feat li{grid-template-columns:44px minmax(0,1fr);gap:20px 14px}
  .feat li>.shot{grid-column:2;justify-self:start;width:min(100%,520px)}
  .feat li>.shot.phoneshot{max-width:240px}
+ .feat li>.pair{grid-column:2;width:min(100%,520px)}
  .lang-list{grid-template-columns:repeat(3,minmax(0,1fr))}
  .priv-grid h2,.priv-grid>div,.get-card h2,.get-card .get-body{grid-column:1/-1}
 }
