@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otumfour · concept 1 · Particle mark</title>
+<meta name="description" content="Concept: a keyboard that remembers, drawn in gold particles.">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+body{background:#0b0a08;color:#f4ecd8}
+.hero{position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 50% 58%,rgba(201,153,43,.28),rgba(14,58,42,.18) 55%,transparent 75%),#0b0a08}
+.nav{position:absolute;z-index:5;top:1rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.4rem;padding:.4rem .5rem .4rem 1rem;border-radius:999px;background:rgba(244,236,216,.08);border:1px solid rgba(244,236,216,.2);max-width:calc(100% - 1.6rem)}
+@supports ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){.nav{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+.nav b{font:700 1rem/1 var(--serif);min-width:0;display:flex;align-items:center;gap:.5rem;margin-right:.6rem;white-space:nowrap}
+.nav b img{width:1.7rem;height:1.7rem;border-radius:.4rem}
+.nav a:not(.btn){font:600 .85rem/1 var(--sans);text-decoration:none;padding:.7rem .7rem;opacity:.85}
+.nav a:not(.btn):hover{opacity:1}
+.nav .btn{min-height:2.4rem;padding:.55rem 1rem;font-size:.85rem;white-space:nowrap}
+.ghost{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:800 clamp(3.4rem,15.5vw,13rem)/.92 var(--sans);letter-spacing:.02em;text-transform:uppercase;color:rgba(244,236,216,.16);z-index:1;pointer-events:none;padding-bottom:6vh}
+.ghost span{display:block}
+.live .ghost{opacity:0}
+.mk{position:absolute;left:50%;top:62%;width:min(46vh,60vw);transform:translate(-50%,-50%);color:var(--gold-lt);z-index:2;pointer-events:none;filter:drop-shadow(0 0 22px rgba(230,188,78,.45))}
+.live .mk{opacity:0}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;z-index:3;touch-action:pan-y}
+.cap{position:absolute;z-index:4;left:clamp(1rem,4vw,3rem);bottom:clamp(1.2rem,5vh,3rem);max-width:21rem;pointer-events:none}
+.cap h2{font:700 1.15rem/1.3 var(--sans);margin-bottom:.4rem}
+.cap p{font-size:.95rem;color:#d8cfb6}
+.tags{position:absolute;z-index:4;right:clamp(1rem,4vw,3rem);bottom:clamp(1.2rem,5vh,3rem);display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end;max-width:18rem}
+.tags span{font:700 .72rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:.55rem .75rem;border-radius:999px;border:1px solid rgba(230,188,78,.6);color:var(--gold-lt);background:rgba(11,10,8,.5)}
+.sec{padding:clamp(3.5rem,9vw,7rem) clamp(1rem,5vw,4rem);max-width:80rem;margin:0 auto}
+.sec h2{font:700 clamp(1.8rem,5vw,3.4rem)/1.05 var(--sans);text-transform:uppercase;letter-spacing:.01em;max-width:18ch}
+.sec h2 em{font:italic 600 1em/1 var(--serif);text-transform:none;color:var(--gold-lt)}
+.trio{display:grid;gap:1.2rem;margin-top:2.4rem}
+.card{border:1px solid rgba(244,236,216,.18);border-radius:1.2rem;padding:1.1rem;background:linear-gradient(160deg,rgba(244,236,216,.08),rgba(244,236,216,.02))}
+.card img{width:100%;max-width:15rem;margin:0 auto 1rem;border-radius:1rem;border:1px solid rgba(230,188,78,.4)}
+.card h3{font:700 1.15rem/1.2 var(--sans);color:var(--gold-lt);margin-bottom:.3rem}
+.card p{font-size:.95rem;color:#d8cfb6}
+.foot{padding:1.4rem clamp(1rem,5vw,4rem) 5rem;font-size:.85rem;color:#b9b09a}
+@media (min-width:52rem){.trio{grid-template-columns:repeat(3,1fr)}.nav a:not(.btn){padding:.7rem 1rem}}
+@media (max-width:40rem){.nav b span{display:none}.nav a:not(.btn){display:none}.cap{max-width:none;right:1rem;bottom:5rem}.tags{display:none}}
+@media (prefers-reduced-motion:reduce){.mk{filter:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <nav class="nav" aria-label="Concept menu">
+    <b><img src="../_shared/icon.png" alt="" width="28" height="28"><span>Otumfour</span></b>
+    <a href="#what">Spelling</a><a href="#what">Translate</a><a href="#what">Themes</a>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=gh.otumfour.o24">Coming soon</a>
+  </nav>
+  <h1 class="ghost"><span>Hello, I’m</span><span>Otumfour</span></h1>
+  <svg class="mk" viewBox="0 0 120 120" role="img" aria-label="The Sankofa mark, a bird looking back, drawn in gold"><use href="../_shared/svg/sprite.svg#sankofa" class="mark"/></svg>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="cap">
+    <h2>Otumfour remembers, so you don’t have to.</h2>
+    <p>Words you accept are kept on your phone, and the next fix comes faster. Move your cursor or finger through the gold.</p>
+  </div>
+  <div class="tags" aria-hidden="true"><span>Twi keys</span><span>12 languages</span><span>Swipe typing</span></div>
+</header>
+
+<main>
+  <section class="sec" id="what">
+    <h2>A keyboard for the <em>letters you write with.</em></h2>
+    <div class="trio">
+      <article class="card"><img loading="lazy" src="../_shared/img/hero-translate.webp" width="520" height="881" alt="Otumfour keyboard with a translate row above the keys"><h3>Translate, when you ask</h3><p>Write in English and read it in Asante Twi, Akuapem Twi or Fante.</p></article>
+      <article class="card"><img loading="lazy" src="../_shared/img/fix-after.webp" width="540" height="675" alt="A line of Twi after one tap, spelt “kyɛw” with the letter ɛ"><h3>Me pa wo kyɛw</h3><p>Type the quick way. One tap and the line is spelt properly.</p></article>
+      <article class="card"><img loading="lazy" src="../_shared/img/stickers.webp" width="440" height="745" alt="Sticker and emoji panel on the Otumfour keyboard"><h3>Stickers and themes</h3><p>Stickers drawn for the keyboard, and looks you pick in setup.</p></article>
+    </div>
+  </section>
+</main>
+<footer class="foot">Otumfour · 024 · concept page, not the live site.</footer>
+<a class="back" href="../">← All concepts</a>
+
+<script>
+(function(){
+  var hero=document.getElementById('hero'),cv=document.getElementById('c'),ctx=cv.getContext('2d');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,small=matchMedia('(max-width:40rem)').matches;
+  var W=0,H=0,dpr=1,P=[],mx=-9999,my=-9999,vis=true,raf=0,markPaths=[];
+  function sample(draw,w,h,step,thr){var o=document.createElement('canvas');o.width=w;o.height=h;var c=o.getContext('2d');draw(c);var d=c.getImageData(0,0,w,h).data,pts=[];for(var y=0;y<h;y+=step)for(var x=0;x<w;x+=step)if(d[(y*w+x)*4+3]>thr)pts.push([x+(Math.random()-.5)*step*.6,y+(Math.random()-.5)*step*.6]);return pts}
+  function build(){
+    var r=hero.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);dpr=Math.min(devicePixelRatio||1,small?1.5:2);cv.width=W*dpr;cv.height=H*dpr;P=[];
+    var stepT=small?5:7,stepM=small?4:4,capT=small?1500:3200,capM=small?800:1900;
+    var fs=small?W*.17:Math.min(W*.13,H*.19);
+    var tp=sample(function(c){c.fillStyle='#000';c.font='800 '+fs+'px "Otumfour Text",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText("HELLO, I\u2019M",W/2,H*(small?.2:.25));c.fillText('OTUMFOUR',W/2,H*(small?.2:.25)+fs*.95)},W,H,stepT,140);
+    while(tp.length>capT)tp.splice(Math.random()*tp.length|0,1);
+    for(var i=0;i<tp.length;i++)P.push(mk(tp[i],0));
+    var ms=small?Math.min(H*.36,W*.72):Math.min(H*.46,W*.6),ox=W/2-ms/2,oy=H*(small?.55:.66)-ms/2,k=ms/120;
+    var mp=sample(function(c){c.translate(ox,oy);c.scale(k,k);c.lineWidth=5.5;c.lineCap=c.lineJoin='round';c.strokeStyle='#000';for(var j=0;j<markPaths.length;j++)c.stroke(new Path2D(markPaths[j]))},W,H,stepM,140);
+    while(mp.length>capM)mp.splice(Math.random()*mp.length|0,1);
+    for(var m=0;m<mp.length;m++)P.push(mk(mp[m],1));
+  }
+  function mk(p,t){var a=Math.random()*6.28,d=Math.random()*Math.max(W,H)*.6;return{x:reduce?p[0]:W/2+Math.cos(a)*d,y:reduce?p[1]:H/2+Math.sin(a)*d,vx:0,vy:0,hx:p[0],hy:p[1],t:t,s:t?(small?2.2:2.4):(small?2.6:3.6),c:t?(Math.random()<.35?'#fff3c4':'#e6bc4e'):(Math.random()<.5?'rgba(214,200,255,.8)':'rgba(244,236,216,.75)')}}
+  function draw(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    var R=Math.min(W,H)*.18,R2=R*R,busy=false;
+    for(var i=0;i<P.length;i++){var p=P[i],dx=p.x-mx,dy=p.y-my,q=dx*dx+dy*dy;
+      if(!reduce){if(q<R2){var m=Math.sqrt(q)||1,f=(1-m/R)*7;p.vx+=dx/m*f;p.vy+=dy/m*f}
+      p.vx+=(p.hx-p.x)*.045;p.vy+=(p.hy-p.y)*.045;p.vx*=.87;p.vy*=.87;p.x+=p.vx;p.y+=p.vy;
+      if(Math.abs(p.vx)+Math.abs(p.vy)>.03)busy=true}
+      ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s)}
+    return busy||mx>-9000
+  }
+  function loop(){raf=0;var b=draw();if(vis&&!reduce&&b)raf=requestAnimationFrame(loop)}
+  function wake(){if(!raf&&vis&&!reduce)raf=requestAnimationFrame(loop)}
+  function pt(e){var r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;wake()}
+  cv.addEventListener('pointermove',pt);cv.addEventListener('pointerdown',pt);
+  cv.addEventListener('pointerleave',function(){mx=my=-9999});
+  cv.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')mx=my=-9999});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)wake()}).observe(hero);
+  var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){build();if(reduce)draw();else wake()},200)});
+  fetch('../_shared/svg/sankofa.svg').then(function(r){return r.text()}).then(function(s){
+    var d=new DOMParser().parseFromString(s,'image/svg+xml').querySelectorAll('path');for(var i=0;i<d.length;i++)markPaths.push(d[i].getAttribute('d'));
+    return document.fonts.ready}).then(function(){if(!markPaths.length||!ctx)return;build();hero.classList.add('live');if(reduce)draw();else wake()}).catch(function(){});
+})();
+</script>
+</body>
+</html>

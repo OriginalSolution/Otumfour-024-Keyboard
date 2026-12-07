@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otumfour · concept 2 · Theme showroom</title>
+<meta name="description" content="Concept: a quiet showroom where Otumfour keyboard themes hang on a rail.">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+body{background:#2c3034;color:#16181a}
+.room{position:relative;height:100svh;min-height:34rem;overflow:hidden;background:linear-gradient(#b9bec2 0,#9aa0a5 52%,#686d72 62%,#41454a 100%);perspective:1400px}
+.room::before{content:"";position:absolute;left:0;right:0;top:61%;height:1px;background:rgba(255,255,255,.35)}
+.room::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 40%,rgba(255,255,255,.25),transparent 70%),radial-gradient(120% 90% at 50% 120%,rgba(0,0,0,.5),transparent 60%);pointer-events:none}
+.top{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:1rem clamp(1rem,3vw,2rem);font:600 .85rem/1 var(--sans)}
+.top a{text-decoration:none;display:flex;align-items:center;gap:.6rem;font-weight:700;letter-spacing:.04em}
+.top img{width:1.9rem;height:1.9rem;border-radius:.45rem}
+.top span{opacity:.75}
+.word{position:absolute;z-index:1;left:0;right:0;top:11%;text-align:center;font:300 clamp(3.4rem,12vw,10rem)/.95 var(--sans);letter-spacing:-.03em;color:rgba(255,255,255,.4);pointer-events:none;will-change:transform}
+.word i{font-style:normal;color:rgba(255,255,255,.2)}
+.stage{position:absolute;z-index:2;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0}
+.stage::-webkit-scrollbar{display:none}
+.world{position:absolute;left:0;top:30%;display:flex;gap:var(--gap);padding:0 calc(50vw - var(--w)/2);transform-origin:50% 100%;--w:13rem;--gap:3.4rem;will-change:transform}
+.rail{position:absolute;left:calc(50vw - var(--w)/2 - 4rem);right:calc(50vw - var(--w)/2 - 4rem);top:-.35rem;height:.45rem;border-radius:.3rem;background:linear-gradient(#f2f4f5,#8c9296);box-shadow:0 8px 14px rgba(0,0,0,.25)}
+.item{position:relative;flex:none;width:var(--w);padding-top:2.2rem;background:none;border:0;cursor:pointer;text-align:center;color:inherit;transform-origin:50% 0;transition:transform .5s ease-out}
+.item::before{content:"";position:absolute;left:50%;top:-.2rem;width:2.4rem;height:2.4rem;margin-left:-1.2rem;border:.2rem solid #dfe3e5;border-bottom:0;border-radius:1.2rem 1.2rem 0 0;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);transform:translateY(.1rem)}
+.item::after{content:"";position:absolute;left:50%;top:-.4rem;width:.18rem;height:2.6rem;background:#dfe3e5;margin-left:-.09rem}
+.item img{width:100%;height:auto;border-radius:.5rem;border:1px solid rgba(20,17,12,.55);box-shadow:0 18px 22px -10px rgba(0,0,0,.55);background:#000}
+.item .tag{position:absolute;left:50%;top:calc(100% + .7rem);transform:translateX(-50%) translateY(6px);background:#f2e72e;color:#111;font:700 .72rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:.45rem .6rem;white-space:nowrap;opacity:0;transition:opacity .3s ease-out,transform .3s ease-out}
+.item.on .tag,.item:hover .tag,.item:focus-visible .tag{opacity:1;transform:translateX(-50%)}
+.item:focus-visible{outline:3px solid #111;outline-offset:6px}
+.js .item{animation:sway 6s ease-in-out infinite;animation-delay:calc(var(--i) * -1.3s)}
+.js .item.on{animation-play-state:paused;transform:scale(1.08)}
+@keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+.leg{position:absolute;top:.1rem;width:.28rem;height:17rem;background:linear-gradient(90deg,#e8ebec,#80878b)}
+.leg.l{left:0}.leg.r{right:0}
+.leg::after{content:"";position:absolute;left:50%;bottom:-.2rem;margin-left:-1.6rem;width:3.2rem;height:.9rem;border-radius:50%;background:#2b2e31;box-shadow:0 .5rem 1rem rgba(0,0,0,.5)}
+.js .stage{overflow:hidden}
+.bar{position:absolute;z-index:7;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#0c0d0e;color:#fff;padding:.6rem clamp(.8rem,3vw,2rem);min-height:3.4rem}
+.bar b{font:700 .9rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.bar b i{font-style:normal;color:#f2e72e}
+.bar div{display:flex;gap:.4rem}
+.bar button{font:700 .78rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:#f2e72e;color:#111;border:0;padding:.7rem .9rem;min-height:2.75rem;cursor:pointer}
+.bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sec{background:#d9dcde;padding:clamp(3rem,8vw,6rem) clamp(1rem,5vw,4rem);display:grid;gap:2rem;align-items:center;max-width:none}
+.sec>div{max-width:34rem}
+.sec h2{font:300 clamp(2.2rem,6vw,4.2rem)/1 var(--sans);letter-spacing:-.03em;margin-bottom:1rem}
+.sec h2 b{font-weight:700}
+.sec img{width:min(15rem,60vw);border-radius:1.4rem;border:.5rem solid #0b0a08;box-shadow:0 24px 30px -18px rgba(0,0,0,.6)}
+@media (min-width:52rem){.world{--w:18rem}.sec{grid-template-columns:1.2fr .8fr;max-width:80rem;margin:0 auto}.world{--gap:5rem}.leg{height:21rem}}
+@media (max-width:40rem){.bar b{font-size:.78rem}}
+@media (prefers-reduced-motion:reduce){.js .item{animation:none}.item,.item .tag{transition:none}}
+
+.back{bottom:4.6rem}
+</style>
+</head>
+<body>
+<header class="room" id="room">
+  <div class="top"><a href="#room"><img src="../_shared/icon.png" alt="" width="30" height="30">Otumfour</a><span>Themes · 024</span></div>
+  <h1 class="word" id="word">keyboard<br><i>themes</i></h1>
+  <div class="stage" id="stage" tabindex="-1">
+    <div class="world" id="world">
+      <div class="rail" aria-hidden="true"><i class="leg l"></i><i class="leg r"></i></div>
+      <button class="item on" style="--i:0" data-n="Kente Vibrant"><img src="../_shared/img/th-kente.webp" width="640" height="444" alt="Kente Vibrant theme: white and green keys with gold, red and black kente bands"><span class="tag">Kente Vibrant</span></button>
+      <button class="item" style="--i:1" data-n="Adinkra Minimal"><img src="../_shared/img/th-adinkra.webp" width="640" height="444" alt="Adinkra Minimal theme: dark keys with small gold Adinkra marks"><span class="tag">Adinkra Minimal</span></button>
+      <button class="item" style="--i:2" data-n="Gold Regalia"><img src="../_shared/img/th-regalia.webp" width="640" height="432" alt="Gold Regalia theme: black keys with a gold border and woven gold pattern"><span class="tag">Gold Regalia</span></button>
+      <button class="item" style="--i:3" data-n="Night"><img src="../_shared/img/th-night.webp" width="640" height="497" alt="Night theme: dark keyboard with light letters"><span class="tag">Night</span></button>
+      <button class="item" style="--i:4" data-n="Day"><img src="../_shared/img/th-day.webp" width="640" height="497" alt="Day theme: light keyboard with dark letters"><span class="tag">Day</span></button>
+    </div>
+  </div>
+  <div class="bar"><b>Now showing <i id="now">Kente Vibrant</i></b><div><button id="prev" type="button">Prev</button><button id="next" type="button">Next</button></div></div>
+</header>
+<section class="sec">
+  <div><h2>Pick a look in <b>setup.</b></h2><p>Ten drawn themes, plus pictures laid softly behind the keys. Change it any time from the Themes button on the keyboard.</p></div>
+  <img loading="lazy" src="../_shared/img/hero-translate.webp" width="520" height="881" alt="Otumfour keyboard in use, with a translate row above the keys">
+</section>
+<a class="back" href="../">← All concepts</a>
+<script>
+(function(){
+  var doc=document,room=doc.getElementById('room'),world=doc.getElementById('world'),word=doc.getElementById('word'),now=doc.getElementById('now');
+  var items=[].slice.call(world.querySelectorAll('.item')),cur=0,x=0,tx=0,drag=null,vis=true,raf=0,sc=1;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  doc.documentElement.classList.add('js');
+  var t0=performance.now(),intro=reduce?1:0;
+  function pos(i){var it=items[i];return it.offsetLeft+it.offsetWidth/2}
+  function pick(i,jump){cur=(i+items.length)%items.length;items.forEach(function(e,k){e.classList.toggle('on',k===cur)});now.textContent=items[cur].dataset.n;tx=-(pos(cur)-room.clientWidth/2);if(jump){x=tx}wake()}
+  function frame(now){raf=0;
+    var p=reduce?1:Math.min(1,(now-t0)/2600);intro=1-Math.pow(1-p,3);
+    var d=tx-x;x+=reduce?d:d*.09;
+    sc=.55+.45*intro;
+    world.style.transform='translate3d('+x.toFixed(1)+'px,0,0) scale('+sc.toFixed(3)+')';
+    word.style.transform='translate3d('+(x*.12).toFixed(1)+'px,0,0)';
+    if(vis&&(Math.abs(d)>.4||p<1||drag))raf=requestAnimationFrame(frame)}
+  function wake(){if(!raf&&vis)raf=requestAnimationFrame(frame)}
+  items.forEach(function(it,i){it.addEventListener('click',function(){if(!it.dataset.moved)pick(i)})});
+  doc.getElementById('prev').onclick=function(){pick(cur-1)};doc.getElementById('next').onclick=function(){pick(cur+1)};
+  room.addEventListener('pointerdown',function(e){if(e.target.closest('.bar'))return;drag={x:e.clientX,s:tx,m:false}});
+  addEventListener('pointermove',function(e){if(!drag)return;var d=e.clientX-drag.x;if(Math.abs(d)>6)drag.m=true;if(drag.m){tx=drag.s+d;wake()}});
+  addEventListener('pointerup',function(){if(!drag)return;var m=drag.m;drag=null;if(m){var c=-tx+room.clientWidth/2,b=0,bd=1e9;items.forEach(function(it,k){var dd=Math.abs(pos(k)-c);if(dd<bd){bd=dd;b=k}});items.forEach(function(it){it.dataset.moved='1'});setTimeout(function(){items.forEach(function(it){delete it.dataset.moved})},50);pick(b)}});
+  room.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();tx-=e.deltaX;wake()}},{passive:false});
+  doc.addEventListener('keydown',function(e){if(e.key==='ArrowRight')pick(cur+1);if(e.key==='ArrowLeft')pick(cur-1)});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)wake()}).observe(room);
+  addEventListener('resize',function(){pick(cur,true)});
+  pick(0,true);
+})();
+</script>
+</body>
+</html>

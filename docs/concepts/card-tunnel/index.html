@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otumfour · concept 4 · The long road</title>
+<meta name="description" content="Concept: glide through a tunnel of Otumfour keyboard cards.">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+body{background:#050505;color:#f4ecd8}
+.hero{position:relative;height:100svh;min-height:34rem;overflow:hidden;background:#050505}
+.scene{position:absolute;inset:0;perspective:760px;perspective-origin:50% 48%}
+.tunnel{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.ring{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.card{max-width:none;position:absolute;left:calc(var(--cw) / -2);top:calc(var(--ch) / -2);width:var(--cw);height:var(--ch);object-fit:cover;border-radius:6px;border:1px solid rgba(230,188,78,.35);background:#111;backface-visibility:visible}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 48%,#050505 0,rgba(5,5,5,.88) 7%,rgba(5,5,5,0) 30%),radial-gradient(120% 120% at 50% 50%,transparent 55%,rgba(5,5,5,.75) 100%)}
+.top{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:1.1rem clamp(1rem,3vw,2.2rem);font:italic 500 1.05rem/1 var(--serif)}
+.top a{text-decoration:none;display:flex;align-items:center;gap:.6rem}
+.top img{width:1.8rem;height:1.8rem;border-radius:.4rem}
+.top nav{display:flex;gap:1.4rem;font:500 .85rem/1 var(--sans);letter-spacing:.04em}
+.copy{position:absolute;z-index:5;right:clamp(1rem,5vw,4.5rem);top:50%;transform:translateY(-50%);width:min(27rem,calc(100% - 2rem));text-align:right;padding:1.6rem 1.8rem;border-radius:1rem;background:rgba(5,5,5,.78);border:1px solid rgba(230,188,78,.25)}
+@supports ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){.copy{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+.copy h1{font:500 clamp(2rem,4.4vw,3.6rem)/1.04 var(--serif);letter-spacing:-.01em;text-shadow:0 2px 24px #000}
+.copy h1 em{color:var(--gold-lt)}
+.copy p{margin-top:1rem;color:#cfc5ab;font-size:1rem;text-shadow:0 1px 14px #000}
+.copy a.l{display:inline-block;margin-top:1.2rem;font:600 .85rem/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--gold-lt);text-decoration:none;border-bottom:1px solid currentColor;padding:.6rem 0}
+.hint{position:absolute;z-index:5;left:clamp(1rem,3vw,2.2rem);bottom:1.1rem;font:500 .8rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#a79d85}
+.sec{padding:clamp(3.5rem,9vw,7rem) clamp(1rem,5vw,4rem);max-width:70rem;margin:0 auto}
+.sec h2{font:500 clamp(1.9rem,5vw,3.4rem)/1.05 var(--serif);max-width:18ch}
+.sec h2 em{color:var(--gold-lt)}
+.sec p{max-width:34rem;margin-top:1rem;color:#cfc5ab}
+.langs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.6rem;list-style:none;padding:0}
+.langs li{font:500 1rem/1 var(--serif);font-style:italic;padding:.6rem .9rem;border:1px solid rgba(230,188,78,.45);border-radius:999px}
+@media (max-width:51.99rem){.top nav{display:none}.copy{top:auto;bottom:3.4rem;transform:none;right:1rem;left:1rem;width:auto;text-align:left;padding:1.1rem 1.2rem}.hint{display:none}.copy p{font-size:.95rem}}
+@media (prefers-reduced-motion:reduce){.hint{display:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <div class="top"><a href="#hero"><img src="../_shared/icon.png" alt="" width="29" height="29">Otumfour</a><nav aria-label="Concept menu"><span>Spelling</span><span>Translate</span><span>Languages</span></nav></div>
+  <div class="scene" aria-hidden="true"><div class="tunnel" id="tunnel"></div></div>
+  <div class="copy">
+    <h1>Every line, <em>spelt right.</em></h1>
+    <p>Glide through the keyboard. Twi letters, translate, themes and stickers, one card at a time.</p>
+    <a class="l" href="#more">See what is inside</a>
+  </div>
+  <div class="hint">Scroll to glide</div>
+</header>
+<main id="more">
+  <section class="sec">
+    <h2>Twelve languages, <em>one keyboard.</em></h2>
+    <p>The extra letters each language writes with are on the keyboard. English is always one tap away.</p>
+    <ul class="langs"><li>English</li><li>Asante Twi</li><li>Akuapem Twi</li><li>Fante</li><li>Ga</li><li>Ewe</li><li>Dagbani</li><li>Dagaare</li><li>Gonja</li><li>Nzema</li><li>Kasem</li><li>Hausa</li></ul>
+  </section>
+</main>
+<a class="back" href="../">← All concepts</a>
+<script>
+(function(){
+  var small=matchMedia('(max-width:51.99rem)').matches,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var imgs=['th-kente','th-adinkra','th-regalia','th-night','th-day','fix-before','fix-after','translate-done','th-kente','th-day','stickers','swipe'];
+  var alts={'th-kente':'Kente Vibrant theme','th-adinkra':'Adinkra Minimal theme','th-regalia':'Gold Regalia theme','th-night':'Night theme','th-day':'Day theme','fix-before':'Twi typed with plain letters','fix-after':'Twi spelt with ɛ','translate-done':'A line translated into Twi','stickers':'Sticker panel','swipe':'Swipe typing'};
+  var M=small?7:10,N=small?7:9,R=small?250:430,cw=small?150:220,ch=small?100:150,gap=ch*1.02,tun=document.getElementById('tunnel'),hero=document.getElementById('hero');
+  var rings=[];
+  tun.style.setProperty('--cw',cw+'px');tun.style.setProperty('--ch',ch+'px');
+  var k=0;
+  for(var i=0;i<N;i++){var r=document.createElement('div');r.className='ring';r.style.setProperty('--cw',cw+'px');r.style.setProperty('--ch',ch+'px');
+    for(var j=0;j<M;j++){var im=new Image();var name=imgs[(k++*5)%imgs.length];im.className='card';im.src='../_shared/img/'+name+'.webp';im.alt='';im.decoding='async';im.loading='eager';
+      var a=(360/M)*(j+(i%2?.5:0));im.style.transform='rotateZ('+a+'deg) translateY('+(-R)+'px) rotateX(-90deg)';r.appendChild(im)}
+    tun.appendChild(r);rings.push(r)}
+  for(i=0;i<N;i++)rings[i].style.transform='translateZ('+(-i*gap)+'px)';
+  var z=0,v=.12,vt=.12,mx=0,my=0,cx=0,cy=0,t0=performance.now(),vis=true,raf=0,per=gap*2;
+  function frame(t){raf=0;var dt=Math.min(40,t-t0);t0=t;
+    v+=(vt-v)*.05;z=(z+v*dt)%per;cx+=(mx-cx)*.06;cy+=(my-cy)*.06;
+    var w=t/1000;
+    tun.style.transform='translate3d('+(Math.sin(w*.4)*40+cx*70).toFixed(1)+'px,'+(Math.cos(w*.3)*22+cy*40).toFixed(1)+'px,'+(z+gap*2).toFixed(1)+'px) rotateZ('+(Math.sin(w*.15)*6+cx*4).toFixed(2)+'deg) rotateY('+(cx*-5).toFixed(2)+'deg)';
+    if(vis&&!reduce)raf=requestAnimationFrame(frame)}
+  function wake(){if(!raf&&vis&&!reduce){t0=performance.now();raf=requestAnimationFrame(frame)}}
+  if(reduce){tun.style.transform='translate3d(0,0,'+(gap*2)+'px)'}else{wake()}
+  hero.addEventListener('pointermove',function(e){var b=hero.getBoundingClientRect();mx=(e.clientX-b.left)/b.width-.5;my=(e.clientY-b.top)/b.height-.5});
+  var ws;addEventListener('wheel',function(e){if(reduce)return;vt=Math.max(-.6,Math.min(.9,.12+e.deltaY*.0015));clearTimeout(ws);ws=setTimeout(function(){vt=.12},220)},{passive:true});
+  var ly=0;addEventListener('scroll',function(){var y=scrollY;if(!reduce&&Math.abs(y-ly)>0){vt=Math.max(-.5,Math.min(.9,.12+(y-ly)*.01));clearTimeout(ws);ws=setTimeout(function(){vt=.12},160)}ly=y},{passive:true});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)wake()}).observe(hero);
+})();
+</script>
+</body>
+</html>

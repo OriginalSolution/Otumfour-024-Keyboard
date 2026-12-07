@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otumfour · concept 8 · Flythrough</title>
+<meta name="description" content="Concept: fly through gold arches and into the Otumfour keyboard on a phone screen.">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+body{background:#0a0907;color:#f4ecd8}
+.tour{position:relative;--p:.9;height:100svh}
+.js .tour{height:420svh}
+.view{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 50% 52%,#3b2b0e 0,#171209 45%,#0a0907 80%)}
+.arches{position:absolute;inset:0;will-change:filter}
+.arch{position:absolute;left:50%;top:50%;width:72vmin;height:92vmin;border:3px solid var(--c);border-radius:50% 50% 0 0/32% 32% 0 0;opacity:0;transform:translate(-50%,-52%) scale(.1);will-change:transform,opacity;box-shadow:0 0 40px -6px var(--c),inset 0 0 50px -10px var(--c)}
+.arch:nth-child(3n){--c:#c9992b}.arch:nth-child(3n+1){--c:#2f8f62}.arch:nth-child(3n+2){--c:#c24a38}
+.floor{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,rgba(201,153,43,.1)),repeating-linear-gradient(90deg,rgba(230,188,78,.16) 0 1px,transparent 1px 9%);transform-origin:50% 0;mask-image:linear-gradient(transparent,#000 70%);-webkit-mask-image:linear-gradient(transparent,#000 70%);opacity:.7}
+.pw{position:absolute;left:50%;top:50%;height:100svh;aspect-ratio:520/881;transform:translate(-50%,-50%) scale(.2);will-change:transform;transform-origin:50% 50%}
+.ph{position:relative;height:100%;background:#0b0a08;padding:min(1.1vh,10px);border-radius:3.4vh;box-shadow:inset 0 0 0 1.5px #5a4a30,0 0 90px 10px rgba(230,188,78,.35)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:2.6vh;display:block;max-width:none}
+.title{position:absolute;z-index:4;left:0;right:0;top:14%;text-align:center;padding:0 1rem;pointer-events:none}
+.title h1{font:500 clamp(3rem,10vw,9rem)/.95 var(--serif);letter-spacing:-.02em;text-shadow:0 4px 40px #000}
+.title h1 em{color:var(--gold-lt)}
+.title p{margin-top:1rem;font:600 .85rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#d8cba8}
+.call{position:absolute;z-index:5;top:50%;width:min(16rem,38vw);padding:1rem 1.1rem;border-radius:1.1rem;color:#fff;font-size:.92rem;line-height:1.35;background:rgba(244,236,216,.12);border:1px solid rgba(244,236,216,.35)}
+@supports ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){.call{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+.call b{display:block;font:700 1.1rem/1.15 var(--serif);color:var(--gold-lt);margin-bottom:.3rem}
+.call.l{left:clamp(.8rem,6vw,6rem);transform:translateY(-50%)}
+.call.r{right:clamp(.8rem,6vw,6rem);transform:translateY(-50%)}
+.nav{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:1rem clamp(1rem,3vw,2.2rem)}
+.nav a{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:700 1rem/1 var(--serif)}
+.nav img{width:1.8rem;height:1.8rem;border-radius:.4rem}
+.fly{position:absolute;z-index:6;left:50%;bottom:1.2rem;transform:translateX(-50%);font:600 .75rem/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#cdbf9a;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.fly i{width:1px;height:1.6rem;background:linear-gradient(#cdbf9a,transparent)}
+.after{padding:clamp(3.5rem,9vw,7rem) clamp(1rem,5vw,4rem);max-width:70rem;margin:0 auto}
+.after h2{font:500 clamp(2rem,5vw,3.6rem)/1.05 var(--serif);max-width:18ch}
+.after h2 em{color:var(--gold-lt)}
+.after p{max-width:34rem;margin-top:1rem;color:#cfc5ab}
+@media (max-width:51.99rem){.call{display:none}.pw{height:84svh}}
+@keyframes bobfly{50%{opacity:.4}}
+@media (prefers-reduced-motion:no-preference){.fly i{animation:bobfly 2s ease-in-out infinite}}
+</style>
+</head>
+<body>
+<main>
+<div class="tour" id="tour">
+  <div class="view" id="view">
+    <div class="nav"><a href="#"><img src="../_shared/icon.png" alt="" width="29" height="29">Otumfour</a></div>
+    <div class="arches" id="arches" aria-hidden="true"><i class="arch"></i><i class="arch"></i><i class="arch"></i><i class="arch"></i><i class="arch"></i><i class="arch"></i><i class="arch"></i></div>
+    <div class="floor" aria-hidden="true"></div>
+    <div class="pw" id="pw"><div class="ph"><img src="../_shared/img/hero-translate.webp" width="520" height="881" alt="The Otumfour keyboard on a phone, with a translate row and the ɛ and ɔ keys above the letters"></div></div>
+    <div class="title" id="title"><h1>Step <em>inside.</em></h1><p>A flythrough into the keyboard</p></div>
+    <aside class="call l" id="cl"><b>ɛ and ɔ, above the keys</b>The two letters Twi needs, one tap away.</aside>
+    <aside class="call r" id="cr"><b>Translate, when you ask</b>Write in English. Read it in Asante Twi, Akuapem Twi or Fante.</aside>
+    <div class="fly" id="fly"><span>Scroll to fly in</span><i></i></div>
+  </div>
+</div>
+<section class="after">
+  <h2>Twelve languages, <em>one keyboard.</em></h2>
+  <p>English, Asante Twi, Akuapem Twi, Fante, Ga, Ewe, Dagbani, Dagaare, Gonja, Nzema, Kasem and Hausa. Words you accept stay on your phone.</p>
+</section>
+</main>
+<a class="back" href="../">← All concepts</a>
+<script>
+(function(){
+  var d=document,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce)return;
+  d.documentElement.classList.add('js');
+  var tour=d.getElementById('tour'),view=d.getElementById('view'),arches=[].slice.call(d.querySelectorAll('.arch')),ar=d.getElementById('arches'),pw=d.getElementById('pw'),title=d.getElementById('title'),cl=d.getElementById('cl'),cr=d.getElementById('cr'),fly=d.getElementById('fly');
+  var t0=performance.now(),prev=0,sp=0,vis=true,raf=0,N=arches.length;
+  function sm(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+  function frame(now){raf=0;
+    var r=tour.getBoundingClientRect(),vh=innerHeight,tot=Math.max(1,r.height-vh);sp=Math.min(1,Math.max(0,-r.top/tot));
+    var a=1-Math.pow(1-Math.min(1,(now-t0)/9000),3),auto=a*.2,p=Math.max(auto,sp*.97+ (sp>0?0:0));
+    var v=Math.abs(p-prev);prev=p;
+    for(var i=0;i<N;i++){var t=((p*2.4)+i/N)%1,s=.06*Math.pow(44,t),o=t<.12?t/.12:t>.78?(1-t)/.22:1;arches[i].style.transform='translate(-50%,-52%) scale('+s.toFixed(3)+')';arches[i].style.opacity=(o*(1-sm(.74,.98,p)*.8)).toFixed(2)}
+    ar.style.filter='blur('+Math.min(4,v*900).toFixed(1)+'px)';
+    var ps=.2*Math.pow(4.3,sm(0,.78,p));pw.style.transform='translate(-50%,-50%) scale('+ps.toFixed(3)+')';
+    var ft=1-sm(.16,.42,p);title.style.opacity=ft.toFixed(2);title.style.transform='translateY('+(-30*(1-ft)).toFixed(0)+'px) scale('+(1+ (1-ft)*.25).toFixed(3)+')';
+    var co=sm(.7,.9,p);cl.style.opacity=co.toFixed(2);cr.style.opacity=co.toFixed(2);
+    cl.style.translate=(-30*(1-co)).toFixed(0)+'px 0';cr.style.translate=(30*(1-co)).toFixed(0)+'px 0';
+    fly.style.opacity=(1-sm(.06,.22,p)).toFixed(2);
+    if(vis&&(v>.00002||now-t0<9200||true))raf=requestAnimationFrame(frame)}
+  function wake(){if(!raf&&vis)raf=requestAnimationFrame(frame)}
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(vis)wake()},{rootMargin:'100px'}).observe(tour);
+  wake();
+})();
+</script>
+</body>
+</html>

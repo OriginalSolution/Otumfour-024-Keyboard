@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otumfour · concept 6 · Adinkra gallery</title>
+<meta name="description" content="Concept: framed Adinkra and kente prints in a warm editorial gallery.">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+:root{--cream:#f3ead3;--deep:#0e3a2a;--wood:#2a1d12}
+body{background:var(--cream);color:#1a1510}
+.hero{position:relative;height:100svh;min-height:36rem;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(70% 60% at 50% 40%,#fbf4e0,transparent 70%),var(--cream)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,3vw,2.2rem);font:600 .85rem/1 var(--sans);position:relative;z-index:5}
+.nav a{text-decoration:none}
+.nav .brand{display:flex;align-items:center;gap:.6rem;font:700 1.1rem/1 var(--serif)}
+.nav .brand img{width:1.8rem;height:1.8rem;border-radius:.4rem}
+.nav ul{display:flex;gap:1.6rem;list-style:none;margin:0;padding:0}
+.nav .btn{background:var(--deep);color:#f3ead3;min-height:2.6rem;padding:.6rem 1.1rem;font-size:.82rem;white-space:nowrap}
+.wallbox{position:relative;flex:1;min-height:0;perspective:1300px;perspective-origin:50% 50%}
+.wallbox::before{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#e3d6b4,#d6c79f);border-top:1px solid rgba(42,29,18,.2)}
+.rail{position:absolute;inset:0;display:flex;align-items:center;gap:clamp(2rem,6vw,5rem);padding:0 calc(50vw - var(--pw)/2);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;--pw:min(16rem,62vw)}
+.rail::-webkit-scrollbar{display:none}
+.pr{flex:none;width:var(--pw);scroll-snap-align:center;margin:0;transform-style:preserve-3d;transform:rotateY(calc(var(--o,0) * -26deg)) scale(calc(1 - var(--a,0) * .12));will-change:transform}
+.frame{background:var(--wood);padding:.55rem;border-radius:2px;box-shadow:0 26px 30px -16px rgba(42,29,18,.55),0 2px 0 rgba(255,255,255,.3) inset}
+.mat{background:#fbf5e6;padding:clamp(.7rem,2vw,1rem)}
+.art{aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden;position:relative}
+.art svg{width:68%;height:auto}
+.art img{width:100%;height:100%;object-fit:cover}
+.pr figcaption{margin-top:1.1rem;text-align:center;font:600 .9rem/1.3 var(--sans)}
+.pr figcaption b{display:block;font:700 1.15rem/1.1 var(--serif);margin-bottom:.15rem}
+.pr figcaption span{color:#5a4d3a;font-weight:400;font-size:.85rem}
+.head{position:relative;z-index:4;padding:0 clamp(1rem,3vw,2.2rem) clamp(.6rem,2vh,1.4rem);display:flex;align-items:flex-end;gap:1.6rem;justify-content:space-between}
+.head h1{flex:1;min-width:0;line-height:0}
+.head h1 svg{width:100%;height:auto;max-height:26vh}
+.head p{flex:none;width:14rem;font-size:.9rem;color:#4a3f2e;padding-bottom:.4rem}
+.sec{padding:clamp(3rem,8vw,6rem) clamp(1rem,5vw,4rem);max-width:70rem;margin:0 auto;display:grid;gap:2rem;align-items:center}
+.sec h2{font:700 clamp(2rem,5vw,3.6rem)/1.02 var(--serif);max-width:16ch}
+.sec h2 em{color:var(--deep)}
+.sec p{max-width:32rem;margin-top:1rem}
+.sec img{width:min(100%,24rem);border:.6rem solid var(--wood);box-shadow:0 24px 30px -18px rgba(42,29,18,.6);justify-self:start}
+@media (min-width:52rem){.sec{grid-template-columns:1.1fr .9fr}.sec img{justify-self:end}}
+@media (max-width:51.99rem){.nav ul{display:none}.head p{display:none}.rail{--pw:min(13rem,56vw)}.head h1 svg{max-height:18vh}}
+@media (prefers-reduced-motion:reduce){.pr{transform:none}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <nav class="nav" aria-label="Concept menu">
+    <a class="brand" href="#hero"><img src="../_shared/icon.png" alt="" width="29" height="29">Otumfour</a>
+    <ul><li>Prints</li><li>Meanings</li><li>Keyboard</li></ul>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=gh.otumfour.o24">Google Play · soon</a>
+  </nav>
+  <div class="wallbox">
+    <div class="rail" id="rail" tabindex="0" role="region" aria-label="Framed Adinkra prints, scroll sideways">
+      <figure class="pr"><div class="frame"><div class="mat"><div class="art" style="background:#0e3a2a;color:#e6bc4e"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="../_shared/svg/sprite.svg#sankofa"/></svg></div></div></div><figcaption><b>Sankofa</b><span>“Go back and fetch it.”</span></figcaption></figure>
+      <figure class="pr"><div class="frame"><div class="mat"><div class="art" style="background:#efe0bb;color:#a8281f"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="../_shared/svg/sprite.svg#nyansapo"/></svg></div></div></div><figcaption><b>Nyansapo</b><span>The wisdom knot.</span></figcaption></figure>
+      <figure class="pr"><div class="frame"><div class="mat"><div class="art" style="background:#c9992b;color:#14110c"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="../_shared/svg/sprite.svg#dwennimmen"/></svg></div></div></div><figcaption><b>Dwennimmen</b><span>Strength with humility.</span></figcaption></figure>
+      <figure class="pr"><div class="frame"><div class="mat"><div class="art" style="background:#a8281f;color:#f4ecd8"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="../_shared/svg/sprite.svg#akoma"/></svg></div></div></div><figcaption><b>Akoma</b><span>The heart. Patience and goodwill.</span></figcaption></figure>
+      <figure class="pr"><div class="frame"><div class="mat"><div class="art" style="background:#14110c"><img src="../_shared/img/th-kente.webp" width="640" height="444" alt="Kente Vibrant keyboard theme" style="object-position:50% 50%"></div></div></div><figcaption><b>Kente Vibrant</b><span>A keyboard theme.</span></figcaption></figure>
+      <figure class="pr"><div class="frame"><div class="mat"><div class="art" style="background:#e6bc4e;color:#14110c;font:800 7.5rem/1 var(--serif)" role="img" aria-label="The letters ɛ and ɔ"><span aria-hidden="true">ɛɔ</span></div></div></div><figcaption><b>ɛ and ɔ</b><span>The two letters Twi needs.</span></figcaption></figure>
+    </div>
+  </div>
+  <div class="head">
+    <h1><svg viewBox="0 0 1000 190" role="img" aria-label="Adinkra season"><text x="0" y="168" textLength="1000" lengthAdjust="spacingAndGlyphs" font-family="Otumfour Text, system-ui, sans-serif" font-weight="700" font-size="215" fill="#0e3a2a" style="text-transform:uppercase">ADINKRA SEASON</text></svg></h1>
+    <p>Marks drawn by hand for Otumfour. Each one carries a meaning, and you will find them all through the keyboard.</p>
+  </div>
+</header>
+<main>
+  <section class="sec">
+    <div><h2>Print the <em>keyboard</em> on the wall.</h2><p>Themes, stickers and the Twi letters in a layout that reads like a gallery wall. Real screens, plain words, no stock pictures.</p></div>
+    <img loading="lazy" src="../_shared/img/fix-after.webp" width="540" height="675" alt="A Twi line, spelt with ɛ, on the Otumfour keyboard">
+  </section>
+</main>
+<a class="back" href="../">← All concepts</a>
+<script>
+(function(){
+  var rail=document.getElementById('rail'),prs=[].slice.call(rail.querySelectorAll('.pr')),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var raf=0,tx=null,fine=matchMedia('(pointer:fine)').matches;
+  function tilt(){raf=0;var c=rail.scrollLeft+rail.clientWidth/2,w=prs[0].offsetWidth;
+    for(var i=0;i<prs.length;i++){var p=prs[i],m=p.offsetLeft+w/2,o=Math.max(-1.6,Math.min(1.6,(m-c)/(w*1.6)));p.style.setProperty('--o',o.toFixed(3));p.style.setProperty('--a',Math.min(1,Math.abs(o)).toFixed(3))}}
+  function req(){if(!raf)raf=requestAnimationFrame(tilt)}
+  rail.addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+  if(!reduce)tilt();
+  rail.scrollLeft=0;
+  if(!reduce&&fine){
+    var hero=document.getElementById('hero'),cur=0,tgt=0,r2=0,seen=true;
+    var max=function(){return rail.scrollWidth-rail.clientWidth};
+    hero.addEventListener('pointermove',function(e){var b=hero.getBoundingClientRect();tgt=((e.clientX-b.left)/b.width)*max();if(!r2)r2=requestAnimationFrame(st)});
+    function st(){r2=0;cur=rail.scrollLeft;var d=tgt-cur;rail.scrollLeft=cur+d*.06;if(Math.abs(d)>1)r2=requestAnimationFrame(st)}
+    rail.style.scrollSnapType='none';
+    var t0=performance.now();(function intro(t){var p=Math.min(1,(t-t0)/2400),e=1-Math.pow(1-p,3);if(!r2||p<1){}rail.scrollLeft=e*max()*.22;if(p<1)requestAnimationFrame(intro);else{cur=rail.scrollLeft;tgt=cur}})(t0);
+  }
+})();
+</script>
+</body>
+</html>

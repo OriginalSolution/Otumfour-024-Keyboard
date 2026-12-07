@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otumfour · concept 3 · Theme selector</title>
+<meta name="description" content="Concept: pick a keyboard theme and the whole page changes colour with it.">
+<link rel="stylesheet" href="../_shared/base.css">
+<style>
+:root{--bg:#b8301e;--ink:#fff7ea;--wd:rgba(255,247,234,.2);--chip:rgba(255,255,255,.28)}
+body{background:var(--bg);color:var(--ink);transition:background-color .6s ease-out,color .4s ease-out}
+.hero{position:relative;min-height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto auto;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 50% at 50% 55%,rgba(255,255,255,.25),transparent 70%);z-index:-1}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.9rem clamp(.8rem,3vw,2rem)}
+.pill{display:flex;align-items:center;gap:.3rem;padding:.35rem .5rem .35rem .9rem;border-radius:999px;background:rgba(20,17,12,.55);color:#fff;font:700 .9rem/1 var(--sans)}
+.pill img{width:1.7rem;height:1.7rem;border-radius:.4rem;margin-right:.3rem}
+.pill a{text-decoration:none;padding:.65rem .6rem;font-weight:600;font-size:.82rem;opacity:.85}
+.pill a:hover{opacity:1}
+.nav .btn{background:#f2e72e;min-height:2.6rem;padding:.6rem 1.1rem;font-size:.85rem;white-space:nowrap}
+.badge{position:absolute;z-index:3;left:clamp(.8rem,3vw,2rem);top:5rem;display:flex;gap:.7rem;align-items:center;font-size:.8rem;line-height:1.2}
+.badge svg{width:2.6rem;height:2.6rem;padding:.45rem;border-radius:50%;border:2px solid currentColor}
+.badge b{display:block;font-size:.95rem}
+.side{position:absolute;z-index:3;right:clamp(.8rem,3vw,2rem);top:5rem;text-align:right}
+.side h2{font:800 1.5rem/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;margin-bottom:.9rem}
+.side ul{list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
+.side li{display:flex;gap:.7rem;align-items:center;justify-content:flex-end;font-size:.85rem;line-height:1.25}
+.side li i{width:2.4rem;height:2.4rem;flex:none;display:grid;place-items:center;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);background:var(--chip);font:700 .9rem/1 var(--serif);font-style:normal}
+.side li b{display:block}
+.stagebox{position:relative;display:grid;place-items:center;min-height:26rem}
+.word{position:absolute;left:0;right:0;top:50%;transform:translateY(-62%);text-align:center;font:800 clamp(3.6rem,12.4vw,12.5rem)/.9 var(--sans);letter-spacing:-.04em;color:var(--wd);white-space:normal;pointer-events:none;transition:color .5s ease-out;will-change:transform}
+.prod{position:relative;z-index:2;width:min(78vw,31rem);will-change:transform}
+.prod img{width:100%;height:auto;border-radius:1rem;border:2px solid rgba(20,17,12,.7);box-shadow:0 40px 40px -24px rgba(20,17,12,.6),0 0 0 1px rgba(255,255,255,.15);transform:rotate(-5deg);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s ease-out;background:#000}
+.prod.out img{transform:translateX(-14%) rotate(-14deg) scale(.9);opacity:0}
+.prod.in img{transform:translateX(14%) rotate(4deg) scale(.9);opacity:0;transition:none}
+.below{position:relative;z-index:3;display:grid;gap:.9rem;justify-items:center;padding:0 1rem 1rem}
+.blurb{font-size:.95rem;max-width:30rem;text-align:center;min-height:2.9em}
+.chips{display:flex;align-items:center;gap:.6rem}
+.chips button{width:3rem;height:3rem;border-radius:50%;padding:0;border:2px solid transparent;background:var(--chip);cursor:pointer;overflow:hidden;transition:transform .3s ease-out,border-color .3s ease-out}
+.chips button img{width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+.chips button[aria-pressed=true]{transform:scale(1.25);border-color:#fff}
+.chips .arr{background:rgba(20,17,12,.55);color:#fff;font-size:1.1rem;display:grid;place-items:center;width:2.75rem;height:2.75rem}
+.chips button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #14110c}
+.dock{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.8rem clamp(.8rem,3vw,2rem) 1rem;flex-wrap:wrap}
+.dock a{font:600 .85rem/1 var(--sans);text-decoration:none;display:inline-flex;align-items:center;min-height:2.75rem}
+.dock .go{background:rgba(20,17,12,.85);color:#fff;border-radius:999px;padding:0 1.3rem;font-weight:700}
+.sec{padding:clamp(3rem,8vw,6rem) clamp(1rem,5vw,4rem);max-width:70rem;margin:0 auto;display:grid;gap:2rem}
+.sec h2{font:800 clamp(2rem,6vw,4rem)/1 var(--sans);letter-spacing:-.03em;max-width:14ch}
+.sec p{max-width:34rem}
+.row3{display:grid;gap:1rem}
+.row3 div{background:rgba(20,17,12,.35);border-radius:1rem;padding:1.2rem}
+.row3 b{display:block;font:700 1.15rem/1.2 var(--serif);margin-bottom:.3rem}
+@media (min-width:52rem){.row3{grid-template-columns:repeat(3,1fr)}.pill a{padding:.65rem .9rem}}
+@media (max-width:51.99rem){.side{display:none}.badge{top:4.6rem}.pill a{display:none}.stagebox{min-height:22rem}}
+@media (max-width:40rem){.pill b span{display:none}.chips{gap:.35rem}.chips button{width:2.4rem;height:2.4rem}.chips .arr{width:2.75rem;height:2.75rem}.dock .go{padding:0 1rem}.dock a:last-child{display:none}.dock{justify-content:center}.word{transform:translateY(-70%)}.prod{width:min(84vw,24rem)}}
+@media (prefers-reduced-motion:reduce){body,.word,.prod img,.chips button{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <nav class="nav" aria-label="Concept menu">
+    <div class="pill"><img src="../_shared/icon.png" alt="" width="28" height="28"><b><span>Otumfour</span></b><a href="#more">Spelling</a><a href="#more">Translate</a><a href="#more">Languages</a></div>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=gh.otumfour.o24">Get on Play · soon</a>
+  </nav>
+  <div class="badge" aria-hidden="true"><svg viewBox="0 0 120 120" class="mark"><use href="../_shared/svg/sprite.svg#dwennimmen"/></svg><div>Theme<b id="bName">Kente Vibrant</b></div></div>
+  <aside class="side" aria-label="What a theme changes">
+    <h2>Themes</h2>
+    <ul>
+      <li><div><b>Keys and border</b>Colour, shape and gold edge</div><i>A</i></li>
+      <li><div><b>ɛ ɔ row stays put</b>Same letters, any look</div><i>ɛ</i></li>
+      <li><div><b>Pick in setup</b>Change it any time</div><i>1</i></li>
+    </ul>
+  </aside>
+  <div class="stagebox">
+    <h1 class="word" id="word" aria-live="polite">Kente Vibrant</h1>
+    <div class="prod" id="prod"><img id="pimg" src="../_shared/img/th-kente.webp" width="640" height="444" alt="Kente Vibrant theme: white and green keys with gold, red and black kente bands"></div>
+  </div>
+  <div class="below">
+    <p class="blurb" id="blurb">White keys with a gold border and kente bands in green, gold, red and black.</p>
+    <div class="chips" id="chips" role="group" aria-label="Choose a theme">
+      <button class="arr" id="prev" type="button" aria-label="Previous theme">‹</button>
+      <button type="button" aria-pressed="true" data-i="0" aria-label="Kente Vibrant"><img src="../_shared/img/th-kente.webp" alt="" width="64" height="64"></button>
+      <button type="button" aria-pressed="false" data-i="1" aria-label="Adinkra Minimal"><img src="../_shared/img/th-adinkra.webp" alt="" width="64" height="64"></button>
+      <button type="button" aria-pressed="false" data-i="2" aria-label="Gold Regalia"><img src="../_shared/img/th-regalia.webp" alt="" width="64" height="64"></button>
+      <button type="button" aria-pressed="false" data-i="3" aria-label="Night"><img src="../_shared/img/th-night.webp" alt="" width="64" height="64"></button>
+      <button type="button" aria-pressed="false" data-i="4" aria-label="Day"><img src="../_shared/img/th-day.webp" alt="" width="64" height="64"></button>
+      <button class="arr" id="next" type="button" aria-label="Next theme">›</button>
+    </div>
+  </div>
+  <div class="dock"><a href="#more">Keyboard guide</a><a class="go" href="https://play.google.com/store/apps/details?id=gh.otumfour.o24">Google Play · coming soon</a><a href="../../privacy.html">Privacy</a></div>
+</header>
+<main id="more">
+  <section class="sec">
+    <h2>One keyboard, <span style="font-family:var(--serif);font-style:italic;font-weight:600">your colours.</span></h2>
+    <p>Whatever the look, the keys are the same: the ɛ and ɔ row sits above the letters, and English is one tap away.</p>
+    <div class="row3"><div><b>Me pa wo kyɛw</b>Type the quick way. One tap fixes the spelling.</div><div><b>Translate</b>Asante Twi, Akuapem Twi and Fante, when you ask.</div><div><b>Twelve languages</b>From Dagbani to Hausa, on one keyboard.</div></div>
+  </section>
+</main>
+<a class="back" href="../">← All concepts</a>
+<script>
+(function(){
+  var T=[
+   {n:'Kente Vibrant',bg:'#b8301e',ink:'#fff7ea',wd:'rgba(255,247,234,.2)',img:'th-kente.webp',w:640,h:444,b:'White keys with a gold border and kente bands in green, gold, red and black.',alt:'Kente Vibrant theme: white and green keys with gold, red and black kente bands'},
+   {n:'Adinkra Minimal',bg:'#2a2418',ink:'#f4ecd8',wd:'rgba(230,188,78,.16)',img:'th-adinkra.webp',w:640,h:444,b:'Dark keys with small gold Adinkra marks. Quiet and sharp.',alt:'Adinkra Minimal theme: dark keys with small gold Adinkra marks'},
+   {n:'Gold Regalia',bg:'#a77a12',ink:'#fffaf0',wd:'rgba(255,250,240,.2)',img:'th-regalia.webp',w:640,h:432,b:'Black keys, a gold border and a woven gold pattern behind the letters.',alt:'Gold Regalia theme: black keys with a gold border and woven gold pattern'},
+   {n:'Night',bg:'#172033',ink:'#eef1f8',wd:'rgba(238,241,248,.14)',img:'th-night.webp',w:640,h:497,b:'Dark keys with light letters, easy on the eyes after sunset.',alt:'Night theme: dark keyboard with light letters'},
+   {n:'Day',bg:'#e9e1cf',ink:'#14110c',wd:'rgba(20,17,12,.13)',img:'th-day.webp',w:640,h:497,b:'Light keys with dark letters, for bright rooms.',alt:'Day theme: light keyboard with dark letters'}];
+  var d=document,r=d.documentElement,cur=0,busy=false,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var prod=d.getElementById('prod'),pimg=d.getElementById('pimg'),word=d.getElementById('word'),blurb=d.getElementById('blurb'),bN=d.getElementById('bName'),chips=d.querySelectorAll('.chips [data-i]');
+  function apply(i){var t=T[i];r.style.setProperty('--bg',t.bg);r.style.setProperty('--ink',t.ink);r.style.setProperty('--wd',t.wd);d.body.style.background=t.bg;d.body.style.color=t.ink;
+    word.textContent=t.n;bN.textContent=t.n;blurb.textContent=t.b;pimg.src='../_shared/img/'+t.img;pimg.alt=t.alt;pimg.width=t.w;pimg.height=t.h;
+    for(var k=0;k<chips.length;k++)chips[k].setAttribute('aria-pressed',k===i?'true':'false')}
+  function go(i){i=(i+T.length)%T.length;if(i===cur||busy)return;cur=i;
+    if(reduce){apply(i);return}
+    busy=true;prod.classList.add('out');
+    setTimeout(function(){apply(i);prod.classList.remove('out');prod.classList.add('in');void prod.offsetWidth;prod.classList.remove('in');setTimeout(function(){busy=false},420)},260)}
+  for(var k=0;k<chips.length;k++)(function(k){chips[k].addEventListener('click',function(){go(k)})})(k);
+  d.getElementById('prev').onclick=function(){go(cur-1)};d.getElementById('next').onclick=function(){go(cur+1)};
+  d.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+  apply(0);
+  var hero=d.getElementById('hero'),vis=true,tx=0,ty=0,cx=0,cy=0,raf=0;
+  if(!reduce&&matchMedia('(pointer:fine)').matches){
+    hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5;if(!raf)raf=requestAnimationFrame(f)});
+    function f(){raf=0;cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;prod.style.transform='translate3d('+(cx*26).toFixed(1)+'px,'+(cy*16).toFixed(1)+'px,0)';word.style.transform='translate3d('+(cx*-40).toFixed(1)+'px,-62%,0)';if(Math.abs(tx-cx)+Math.abs(ty-cy)>.002)raf=requestAnimationFrame(f)}
+  }
+})();
+</script>
+</body>
+</html>

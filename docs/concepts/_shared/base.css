@@ -1,0 +1,17 @@
+@font-face{font-family:"Otumfour Display";src:url(fonts/display.woff2) format("woff2");font-weight:500 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Otumfour Display";src:url(fonts/display-italic.woff2) format("woff2");font-weight:500 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Otumfour Text";src:url(fonts/text.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+:root{--ink:#14110c;--green:#0e3a2a;--gold:#c9992b;--gold-lt:#e6bc4e;--paper:#f4ecd8;--red:#a8281f;--serif:"Otumfour Display",Georgia,"Times New Roman",serif;--sans:"Otumfour Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:1rem/1.5 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mark{fill:none;stroke:currentColor;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.kente{height:12px;background:url(svg/kente.svg) repeat-x 0 0/auto 12px}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:.7rem 1.2rem;border-radius:999px;font:700 .95rem/1 var(--sans);text-decoration:none;background:var(--gold-lt);color:var(--ink);border:0;cursor:pointer}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #14110c}
+.back{position:fixed;left:.8rem;bottom:.8rem;z-index:50;font:600 .8rem/1 var(--sans);padding:.65rem .9rem;border-radius:999px;text-decoration:none;color:#fff;background:rgba(20,17,12,.72);border:1px solid rgba(255,255,255,.25);min-height:2.75rem;display:inline-flex;align-items:center}
+@supports ((backdrop-filter:blur(4px)) or (-webkit-backdrop-filter:blur(4px))){.back{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
