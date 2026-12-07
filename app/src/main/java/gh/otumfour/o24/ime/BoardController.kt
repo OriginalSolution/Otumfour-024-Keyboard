@@ -50,6 +50,9 @@ class BoardController(
         fun loadGifs(query: String)
         fun insertGif(hit: GifHit)
         fun insertSticker(id: String)
+        /** True when this install has Otumfour Plus (the Adinkra pack needs it). */
+        fun plusActive(): Boolean = false
+        fun openPlus() {}
         fun phrases(): List<String>
         fun openPhrases()
         fun showStatus(message: String)
@@ -375,7 +378,7 @@ class BoardController(
                 minimumWidth = dp(64)
             }, gap())
         }
-        if (stickerPack == "Adinkra") {
+        if (stickerPack == "Adinkra" && bridge.plusActive()) {
             tabs.addView(pill(if (adinkraOnBlack) "Gold" else "On black") {
                 adinkraOnBlack = !adinkraOnBlack
                 showStickers()
@@ -396,7 +399,24 @@ class BoardController(
             orientation = LinearLayout.VERTICAL
             tag = stickerPack
         }
-        if (stickerPack == "Adinkra") {
+        if (!gh.otumfour.o24.billing.PlusGate.stickerPackOpen(stickerPack, bridge.plusActive())) {
+            column.tag = "plus-locked"
+            column.addView(android.widget.TextView(context).apply {
+                text = "The Adinkra pack comes with Otumfour Plus. Kente stickers stay free."
+                setTextColor(bridge.colors().suggestionText)
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setPadding(dp(16), dp(20), dp(16), dp(12))
+            })
+            column.addView(row().apply {
+                gravity = Gravity.CENTER
+                addView(pill("See Otumfour Plus") { bridge.openPlus() }.apply {
+                    isClickable = true
+                    isFocusable = true
+                    tag = "plus-open"
+                })
+            })
+        } else if (stickerPack == "Adinkra") {
             fun bind(width: Int) {
                 val inner = width - frame.paddingLeft - frame.paddingRight
                 if (inner > 0) bindAdinkraGrid(column, inner)

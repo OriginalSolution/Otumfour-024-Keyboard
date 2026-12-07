@@ -50,6 +50,13 @@
             android:resizeableActivity="true" />
 
         <activity
+            android:name=".ui.PlusActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity"
+            android:resizeableActivity="true" />
+
+        <activity
             android:name=".ui.AboutActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
             android:exported="false"

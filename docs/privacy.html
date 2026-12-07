@@ -39,7 +39,7 @@
     <p>Effective 7 December 2026. Publisher: Medit USA LTD. This policy describes the Otumfour Android keyboard, package <code>gh.otumfour.o24</code>.</p>
   </header>
   <main>
-    <p>Otumfour is a keyboard. Most typing stays on your phone. Text leaves the device when Twi spelling help is on, when you tap Rewrite or Translate (including Twi · Akan API), and when you search for GIFs. We do not sell personal information. The app has no ads and no account.</p>
+    <p>Otumfour is a keyboard. Most typing stays on your phone. Text leaves the device when Twi spelling help is on, when you tap Rewrite or Translate (including Twi · Akan API), and when you search for GIFs. We do not sell personal information. The app has no ads and no account. Otumfour Plus, the optional subscription, is sold and billed by Google Play.</p>
 
     <h2>What stays on the phone</h2>
     <p>Letters you type, suggestions, autocorrect, and glide typing are handled on the device, unless a feature described below sends a short piece of text to Otumfour’s server. The dictionaries ship inside the app. Words you accept are saved in files on the phone (Learned words) and are not uploaded. Phrases you save, and Adinkra symbols you insert, stay on this phone.</p>
@@ -48,26 +48,30 @@
     <p>Android backup is allowed. If you use Android backup, Google may copy the app’s on-device files under Google’s own backup rules. Otumfour does not run a separate cloud account for that data.</p>
 
     <h2>Twi spelling help (Akan API)</h2>
-    <p>“Fix ɛ and ɔ as you type” is on by default. You can turn it off in Otumfour settings, on the Akan API page. When it is on, and you are typing in Asante, Akuapem, or Fante Twi, or a line looks like quickly typed Twi (for example <code>m3p3</code>), Otumfour sends the current line before your cursor, up to 120 characters, over HTTPS to Otumfour’s server, a Supabase edge function named <code>akan-api</code> on <code>ffqchvmcdstxmjsimgdt.supabase.co</code>. The server restores the letters ɛ and ɔ and returns suggestions you can tap. Nothing is sent in password fields or number fields. If the server cannot be reached, the fix is made on the phone.</p>
-    <p>This spelling check is done with rules on the server. The Otumfour app does not ask a language model to do it, and that text is not sent to OpenAI. Otumfour does not store the text of these requests after the reply is returned. The server keeps only usage counters, described below.</p>
+    <p>“Fix ɛ and ɔ as you type” is on by default. You can turn it off in Otumfour settings, on the Akan API page. When it is on, and you are typing in Asante, Akuapem, or Fante Twi, or a line looks like quickly typed Twi (for example <code>m3p3</code>), Otumfour sends the current line before your cursor, up to 120 characters, over HTTPS to Otumfour’s server at <code>api.otumfour.com/akan-api</code>, which Medit USA LTD runs on Hostinger. The server restores the letters ɛ and ɔ and returns suggestions you can tap. Nothing is sent in password fields or number fields. If the server cannot be reached, the fix is made on the phone.</p>
+    <p>This spelling check is done with rules on the server. The Otumfour app does not ask a language model to do it, and that text is not sent to OpenAI. Otumfour does not store the text of these requests after the reply is returned. The server keeps only the short-lived, scrambled usage counters described below.</p>
 
     <h2>Twi translate (Akan API)</h2>
-    <p>When you tap Translate and then Twi · Akan API, and choose a dialect (Asante, Akuapem, or Fante), Otumfour sends the text you selected, or the current line if nothing is selected, up to 2,000 characters, together with the source, target, and dialect, over HTTPS to the same <code>akan-api</code> function. That function uses OpenAI to produce the translation and returns the reply. This happens only after you tap. It stays off in password fields and number fields.</p>
-    <p>Otumfour does not store the text of that request after the reply is returned. OpenAI receives the text in order to produce the translation and may keep it for a limited time under OpenAI’s own policy. We do not use the text for advertising and we do not sell it.</p>
+    <p>When you tap Translate and then Twi · Akan API, and choose a dialect (Asante, Akuapem, or Fante), Otumfour sends the text you selected, or the current line if nothing is selected, up to 2,000 characters, together with the source, target, and dialect, over HTTPS to the same <code>akan-api</code> service on <code>api.otumfour.com</code>. That service uses OpenAI to produce the translation and returns the reply. This happens only after you tap. It stays off in password fields and number fields.</p>
+    <p>Otumfour does not store or log the text of that request. OpenAI receives the text in order to produce the translation and is asked not to store it (<code>store: false</code>); it may still keep it for a limited time under OpenAI’s own policy. We do not use the text for advertising and we do not sell it.</p>
 
     <h2>App instance ID and IP address</h2>
-    <p>Each request to <code>akan-api</code> includes a random app-instance ID created on your phone (it is not your name, your advertising ID, or a hardware ID) and the IP address of the request. The server stores those values with a count of requests and characters, in short time windows, so it can limit abuse. The Otumfour app always sends the ID when it calls this function. You can stop new IDs and text being sent by turning off “Fix ɛ and ɔ as you type” and by not using Twi · Akan API translate.</p>
-    <p>Those records are not deleted automatically. Clearing the app’s storage on the phone creates a new ID the next time the feature is used; older records may remain on the server until we delete them. Email <a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a> to ask us to delete what we still hold.</p>
+    <p>Each request to <code>api.otumfour.com</code> includes a random app-instance ID created on your phone (it is not your name, your advertising ID, or a hardware ID), and the server sees the IP address of the request. The server never saves either value as it is. It turns them into scrambled codes (a keyed one-way hash) and keeps those codes in memory only, with a count of requests, characters, and AI turns, so it can limit abuse and count the free daily AI turns. Nothing is written to a database or to disk.</p>
+    <p>Per-minute counters are deleted after 3 minutes and daily counters after at most 48 hours, automatically. Clearing the app’s storage on the phone creates a new ID the next time a feature is used. Questions go to <a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a>.</p>
 
     <h2>Rewrite and Translate (o24-ai)</h2>
     <p>The other Rewrite and Translate styles stay off until you turn AI on in settings. They also stay off in password fields and number fields. A request is sent only after you tap AI and then a style (Improve, Formal, Casual, Shorter, or Fix spelling), or Translate and then a language (other than Twi · Akan API, which is described above).</p>
-    <p>The text sent is the text you selected, or the current line if nothing is selected, and only if it is 2,000 characters or fewer. The style name or the target language name goes with it. The request uses HTTPS to Otumfour’s server, a Supabase edge function named <code>o24-ai</code> on <code>ffqchvmcdstxmjsimgdt.supabase.co</code>. That function forwards the text to OpenAI and returns the reply. It does not store the text on Otumfour’s server. OpenAI may keep it for a limited time under OpenAI’s own policy. The OpenAI key stays on the server. The app sends a public Supabase key so the function can be called. That key is not your identity.</p>
+    <p>The text sent is the text you selected, or the current line if nothing is selected, and only if it is 2,000 characters or fewer. The style name or the target language name goes with it. The request uses HTTPS to Otumfour’s server at <code>api.otumfour.com/o24-ai</code>. The server forwards the text to OpenAI, asks OpenAI not to store it, and returns the reply. It does not store or log the text. OpenAI may keep it for a limited time under OpenAI’s own policy. The OpenAI key stays on the server. The app sends a public app key so the server can be called. That key is the same in every copy of the app and is not your identity.</p>
     <p>We do not use this text for advertising and we do not sell it. To ask about anything still held for a request, email <a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a>.</p>
     <p>If you open the hidden developer card (seven taps on the version in About) and fill in an endpoint, a model, and a key, Rewrite and Translate go to that endpoint instead, with the key you typed. That provider then receives the text. Leave those fields empty to keep using Otumfour’s server.</p>
 
     <h2>GIFs</h2>
-    <p>When the keyboard opens, Otumfour may send one empty search to the <code>o24-gif</code> function on the same Supabase project, only to see whether GIF search is available. That check does not include what you have typed. If GIF search is unavailable, the GIF control stays hidden.</p>
+    <p>When the keyboard opens, Otumfour may send one empty search to <code>api.otumfour.com/o24-gif</code>, only to see whether GIF search is available. That check does not include what you have typed. If GIF search is unavailable, the GIF control stays hidden.</p>
     <p>If you search for a GIF, the words you type in that search are sent over HTTPS to <code>o24-gif</code>, which asks Tenor for results. The Tenor key stays on the server. Choosing a GIF downloads that image over HTTPS from the address returned for it, so it can be inserted into the message. You do not have to use GIFs.</p>
+
+    <h2>Free AI turns and Otumfour Plus</h2>
+    <p>Each free install gets 5 AI turns a day (Rewrite or Translate). The server counts them against the scrambled app-instance ID described above. Otumfour Plus is an optional subscription that makes them unlimited, with a fair-use limit, and unlocks Plus themes and the Adinkra sticker pack.</p>
+    <p>Purchases are handled by Google Play. Otumfour never sees your card, mobile money, or other payment details, your name, or your email address. Google Play gives the app a purchase token. The app keeps it on the phone and sends it over HTTPS to <code>api.otumfour.com/plus/verify</code>, which asks Google Play whether the subscription is active and returns a short pass, valid for at most 6 hours, that the app sends with AI requests. The server does not store the purchase token; it keeps the answer in memory for 10 minutes under a scrambled copy of the token. Manage or cancel the subscription in Google Play, under Payments and subscriptions.</p>
 
     <h2>Microphone</h2>
     <p>Otumfour does not declare a microphone permission and does not record audio itself. Mic opens the phone’s speech recogniser. That recogniser, not Otumfour, handles the audio under its own policy. The words it returns are stored briefly on the phone, inserted into the text field, and then deleted from Otumfour.</p>
@@ -77,7 +81,8 @@
 
     <h2>Permissions</h2>
     <ul>
-      <li>Internet: Twi spelling help, Rewrite, Translate, the GIF check, GIF search, and downloading a chosen GIF.</li>
+      <li>Internet: Twi spelling help, Rewrite, Translate, the GIF check, GIF search, downloading a chosen GIF, and checking an Otumfour Plus purchase.</li>
+      <li>Google Play billing: buying and restoring Otumfour Plus through Google Play.</li>
       <li>Vibration: key tap feedback, if you leave it on.</li>
     </ul>
     <p>There is no advertising ID, no login, and no ads.</p>
@@ -87,7 +92,7 @@
 
     <h2>Security and retention</h2>
     <p>Requests to Otumfour’s server use HTTPS. On the phone, settings, learned words, clipboard snippets, the app-instance ID, and the crash file stay in the app’s private storage. You can remove learned words in the app, and you can clear the app’s storage in Android settings.</p>
-    <p>Otumfour does not keep an archive of the text sent for Twi spelling help, Rewrite, or Translate. It does keep usage counters (which function was called, how many characters, and when) against a shared server key, and it keeps the app-instance ID and IP address records described above until they are deleted on request. OpenAI and, for GIF search, Tenor may keep what they receive under their own policies.</p>
+    <p>Otumfour does not keep an archive of the text sent for Twi spelling help, Rewrite, or Translate. It keeps only the scrambled usage counters described above, in memory, for at most 48 hours. OpenAI and, for GIF search, Tenor may keep what they receive under their own policies.</p>
 
     <h2>Contact</h2>
     <p>Medit USA LTD<br>

@@ -7,13 +7,11 @@ import java.net.URL
 
 /** Talks to the o24-gif proxy. The Tenor key never leaves the server. */
 object GifClient {
-    fun search(query: String): GifReply {
+    fun search(query: String, clientId: String = ""): GifReply {
         return try {
             val connection = URL(BuildConfig.O24_GIF_URL).openConnection() as HttpURLConnection
             connection.requestMethod = "POST"
-            connection.setRequestProperty("Authorization", "Bearer ${BuildConfig.O24_AI_ANON}")
-            connection.setRequestProperty("apikey", BuildConfig.O24_AI_ANON)
-            connection.setRequestProperty("Content-Type", "application/json")
+            gh.otumfour.o24.billing.PlusServer.headers(clientId).forEach { (k, v) -> connection.setRequestProperty(k, v) }
             connection.doOutput = true
             connection.connectTimeout = 12_000
             connection.readTimeout = 20_000

@@ -1,6 +1,9 @@
 package gh.otumfour.o24.ai
 
 import gh.otumfour.o24.BuildConfig
+import gh.otumfour.o24.billing.AiAllowance
+import gh.otumfour.o24.billing.PlusServer
+import gh.otumfour.o24.billing.PlusStore
 import gh.otumfour.o24.data.O24Settings
 import org.json.JSONArray
 import org.json.JSONObject
@@ -9,14 +12,21 @@ import java.net.URL
 
 sealed class AiResult {
     data class Ok(val text: String) : AiResult()
-    data class Unavailable(val message: String) : AiResult()
+    /** [upsell] is true when today's free AI uses are spent and Otumfour Plus would help. */
+    data class Unavailable(val message: String, val upsell: Boolean = false) : AiResult()
 }
 
 /**
  * Built-in rewrite and translate go to the Otumfour proxy. The OpenAI key stays on that server.
  * A custom OpenAI-compatible endpoint is used only when endpoint, model, and key are all set.
  */
-class AiClient(private val settings: O24Settings) {
+class AiClient(
+    private val settings: O24Settings,
+    /** Short-lived Plus token from api.otumfour.com, or blank on the free tier. */
+    private val plusToken: String = "",
+    /** Called with the server's report of today's AI uses. */
+    private val onAllowance: (AiAllowance) -> Unit = {},
+) {
     fun rewrite(text: String, style: String): AiResult {
         val limited = limit(text) ?: return tooLong()
         return if (usesCustom(settings)) {
@@ -45,13 +55,12 @@ class AiClient(private val settings: O24Settings) {
     private fun proxy(payload: JSONObject): AiResult = try {
         val connection = open(BuildConfig.O24_AI_URL)
         connection.requestMethod = "POST"
-        connection.setRequestProperty("Authorization", "Bearer ${BuildConfig.O24_AI_ANON}")
-        connection.setRequestProperty("apikey", BuildConfig.O24_AI_ANON)
-        connection.setRequestProperty("Content-Type", "application/json")
+        PlusServer.headers(settings.akanClientId, plusToken).forEach { (k, v) -> connection.setRequestProperty(k, v) }
         connection.doOutput = true
         connection.connectTimeout = 15_000
         connection.readTimeout = 30_000
         connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+        reportAllowance(connection, onAllowance)
         readResponse(connection, proxy = true)
     } catch (_: Exception) {
         AiResult.Unavailable("Could not reach Otumfour. Check your connection.")
@@ -88,7 +97,7 @@ class AiClient(private val settings: O24Settings) {
         if (code !in 200..299) {
             val detail = jsonStringField(body, "error").orEmpty()
             val message = if (detail.isNotBlank()) detail else "Otumfour could not do that ($code)."
-            return AiResult.Unavailable(message)
+            return AiResult.Unavailable(message, upsell = proxy && isFreeQuota(code, body))
         }
         val content = if (proxy) jsonStringField(body, "text") else extractContent(body)
         return if (content.isNullOrBlank()) {
@@ -103,6 +112,23 @@ class AiClient(private val settings: O24Settings) {
 
         fun usesCustom(settings: O24Settings): Boolean =
             settings.aiEndpoint.isNotBlank() && settings.aiModel.isNotBlank() && settings.aiKey.isNotBlank()
+
+        const val FREE_QUOTA_MESSAGE = "You've used today's free AI turns. Otumfour Plus makes them unlimited."
+
+        /** The server answers 429 with code free_quota once the free uses for today are spent. */
+        fun isFreeQuota(code: Int, body: String): Boolean = code == 429 && body.contains("\"free_quota\"")
+
+        fun reportAllowance(connection: HttpURLConnection, onAllowance: (AiAllowance) -> Unit) {
+            runCatching {
+                connection.responseCode
+                AiAllowance.fromHeaders(
+                    connection.getHeaderField("x-otumfour-plan"),
+                    connection.getHeaderField("x-otumfour-ai-limit"),
+                    connection.getHeaderField("x-otumfour-ai-remaining"),
+                    PlusStore.today(),
+                )?.let(onAllowance)
+            }
+        }
 
         fun limit(text: String): String? = text.takeIf { it.length <= MAX_CHARS }
 

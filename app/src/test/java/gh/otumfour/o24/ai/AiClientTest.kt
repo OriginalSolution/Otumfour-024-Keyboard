@@ -36,4 +36,12 @@ class AiClientTest {
         assertEquals(null, AiClient.limit("a".repeat(AiClient.MAX_CHARS + 1)))
         assertEquals("hello", AiClient.limit("hello"))
     }
+
+    @Test
+    fun freeQuotaIsSpottedOnlyOn429WithItsCode() {
+        assertEquals(true, AiClient.isFreeQuota(429, """{"error":"You've used today's 5 free AI turns.","code":"free_quota"}"""))
+        assertEquals(true, AiClient.isFreeQuota(429, """{"error":{"code":"free_quota","message":"x"}}"""))
+        assertEquals(false, AiClient.isFreeQuota(429, """{"error":"Too many requests.","code":"rate_limited"}"""))
+        assertEquals(false, AiClient.isFreeQuota(503, """{"code":"free_quota"}"""))
+    }
 }

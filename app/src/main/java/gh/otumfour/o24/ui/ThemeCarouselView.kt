@@ -102,6 +102,10 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
 
         styleGold(apply)
         apply.setOnClickListener {
+            if (!canUse(current())) {
+                context.startActivity(android.content.Intent(context, PlusActivity::class.java))
+                return@setOnClickListener
+            }
             store.update { it.copy(theme = current()) }
             bind(pager.currentItem)
         }
@@ -181,13 +185,25 @@ class ThemeCarouselView(context: Context) : LinearLayout(context) {
 
     private fun current(): ThemeId = ThemeId.entries[pager.currentItem]
 
+    private fun canUse(theme: ThemeId): Boolean {
+        val plus = gh.otumfour.o24.billing.PlusStore(context)
+        return gh.otumfour.o24.billing.PlusGate.canUse(theme, plus.isPlus(), plus.grandfatheredTheme(store.get().theme.storage))
+    }
+
+    /** Re-reads Plus after the purchase screen closes. */
+    fun refreshPlus() = bind(pager.currentItem)
+
     private fun bind(position: Int) {
         val theme = ThemeId.entries[position]
         name.text = context.getString(theme.titleRes)
         history.text = context.getString(theme.historyRes) + "\n\n" + context.getString(R.string.history_disclaimer)
         dots.selected = position
         val active = store.get().theme == theme
-        apply.text = if (active) "✓  " + context.getString(R.string.theme_in_use) else context.getString(R.string.use_theme)
+        apply.text = when {
+            active && canUse(theme) -> "✓  " + context.getString(R.string.theme_in_use)
+            !canUse(theme) -> context.getString(R.string.plus_theme_unlock)
+            else -> context.getString(R.string.use_theme)
+        }
         for (i in 0 until swatches.childCount) {
             swatches.getChildAt(i).alpha = if (i == position) 1f else 0.45f
         }

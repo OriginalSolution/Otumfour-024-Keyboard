@@ -11,21 +11,20 @@ android {
         applicationId = "gh.otumfour.o24"
         minSdk = 24
         targetSdk = 36
-        versionCode = 33
-        versionName = "1.0.32"
-        buildConfigField("String", "O24_AI_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/o24-ai\"")
-        buildConfigField("String", "O24_GIF_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/o24-gif\"")
-        // Public Supabase anon key for the O24 AI proxy. The OpenAI key stays on the server.
-        buildConfigField(
-            "String",
-            "O24_AI_ANON",
-            "\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmcWNodm1jZHN0eG1qc2ltZ2R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MzA4MTMsImV4cCI6MjExMDMwNjgxM30.VMFl4o-TaJW_Hp0lfwuniCgheS_KoQjS-0BuxPYeAj4\"",
-        )
-        // Akan API (Twi normalize and translate), a Supabase Edge Function in the same project.
-        // Overridable in Settings, AI page. A debug build can point it at http://10.0.2.2:8787.
-        buildConfigField("String", "AKAN_API_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/akan-api\"")
-        // Public publishable key (sb_publishable_...). Not a secret. The legacy anon JWT gets a 401 there.
-        buildConfigField("String", "AKAN_API_KEY", "\"sb_publishable_grsYCu_pl5iCJUmZqFNPng_v9tAt9ds\"")
+        versionCode = 34
+        versionName = "1.0.33"
+        // Otumfour backend on Hostinger (api.otumfour.com). The OpenAI and Tenor keys stay on that server.
+        buildConfigField("String", "O24_AI_URL", "\"https://api.otumfour.com/o24-ai\"")
+        buildConfigField("String", "O24_GIF_URL", "\"https://api.otumfour.com/o24-gif\"")
+        buildConfigField("String", "OTUMFOUR_API_BASE", "\"https://api.otumfour.com\"")
+        // Public client key for api.otumfour.com. Not a secret: it ships in every APK and only
+        // identifies the app. Limits run per hashed install id on the server.
+        buildConfigField("String", "O24_AI_ANON", "\"otm_pub_ovD4rj8Rt5U3rEKmi479uhQM3TRCXWAP\"")
+        // Akan API (Twi normalize and translate) on the same server. Overridable in Settings, AI page.
+        buildConfigField("String", "AKAN_API_URL", "\"https://api.otumfour.com/akan-api\"")
+        buildConfigField("String", "AKAN_API_KEY", "\"otm_pub_ovD4rj8Rt5U3rEKmi479uhQM3TRCXWAP\"")
+        // Otumfour Plus on Google Play: one subscription with monthly and yearly base plans.
+        buildConfigField("String", "PLUS_PRODUCT_ID", "\"otumfour_plus\"")
     }
 
     buildFeatures {
@@ -80,6 +79,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("com.android.billingclient:billing:9.1.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }
