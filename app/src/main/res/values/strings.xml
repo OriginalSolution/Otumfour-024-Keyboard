@@ -197,4 +197,12 @@
     <string name="theme_asanteman_blurb">Gold, black, and green bands, black keys, a green shift, and a gold enter.</string>
     <string name="history_kotoko">Asante Kotoko Sporting Club was founded in 1935 in Kumasi. Supporters know the club as the Porcupine Warriors. The proverb tied to that name, “Kum apem a, apem beba”, says that if a thousand fall, a thousand more will come. Kotoko has long been among Ghana’s most successful football clubs, with many national league titles and two African Cup of Champions Clubs titles, in 1970 and 1983. Red, white, and gold are the colours of that story. This theme uses those colours, a mesh ground, and an original geometric quill. It does not copy the club’s crest, badge, or other trademarked artwork, and it shows no person.</string>
     <string name="history_asanteman">Asanteman is the Asante nation, the states of the union as one people. The name means the Asante body as a whole. Kumasi is the seat, and the Asantehene is the head of that union. Gold, black, and green are the bands of the Asante flag: wealth and royalty, the people and the ancestors, and the forested land. Pride in Asanteman is pride in that union. This jersey lays those bands on a shirt and types on black keys with gold letters, a green shift, and a gold enter. The drawing is original. It is not a palace emblem or a club badge, and it shows no person.</string>
+    <string name="akan_title">Akan API</string>
+    <string name="akan_fix_toggle">Fix ɛ and ɔ as you type</string>
+    <string name="akan_fix_help">Type Twi the quick way, like m3p3 or mekc, and tap the fixed words in the suggestion bar. Words like me and mɛ are only offered, never changed for you.</string>
+    <string name="akan_note">Twi spelling fixes and Twi translate. Leave the address and key blank to use the Otumfour server. Without a connection, Otumfour still fixes 3 and c on the phone.</string>
+    <string name="akan_url">Server address</string>
+    <string name="akan_key">Akan API key (optional)</string>
+    <string name="akan_key_hint">akan_live_…</string>
+    <string name="akan_dialect">Twi dialect for translate</string>
 </resources>

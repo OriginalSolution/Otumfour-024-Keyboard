@@ -11,8 +11,8 @@ android {
         applicationId = "gh.otumfour.o24"
         minSdk = 24
         targetSdk = 36
-        versionCode = 32
-        versionName = "1.0.31"
+        versionCode = 33
+        versionName = "1.0.32"
         buildConfigField("String", "O24_AI_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/o24-ai\"")
         buildConfigField("String", "O24_GIF_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/o24-gif\"")
         // Public Supabase anon key for the O24 AI proxy. The OpenAI key stays on the server.
@@ -21,6 +21,11 @@ android {
             "O24_AI_ANON",
             "\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmcWNodm1jZHN0eG1qc2ltZ2R0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MzA4MTMsImV4cCI6MjExMDMwNjgxM30.VMFl4o-TaJW_Hp0lfwuniCgheS_KoQjS-0BuxPYeAj4\"",
         )
+        // Akan API (Twi normalize and translate), a Supabase Edge Function in the same project.
+        // Overridable in Settings, AI page. A debug build can point it at http://10.0.2.2:8787.
+        buildConfigField("String", "AKAN_API_URL", "\"https://ffqchvmcdstxmjsimgdt.supabase.co/functions/v1/akan-api\"")
+        // Public publishable key (sb_publishable_...). Not a secret. The legacy anon JWT gets a 401 there.
+        buildConfigField("String", "AKAN_API_KEY", "\"sb_publishable_grsYCu_pl5iCJUmZqFNPng_v9tAt9ds\"")
     }
 
     buildFeatures {
