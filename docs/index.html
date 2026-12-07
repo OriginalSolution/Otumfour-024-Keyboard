@@ -11,6 +11,7 @@
   <link rel="preload" href="assets/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/text.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
   <meta property="og:title" content="Otumfour · 024">
   <meta property="og:description" content="A keyboard that spells Twi the way you say it. For Android.">
   <meta property="og:image" content="https://otumfour.com/icon.png">
@@ -18,28 +19,32 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to the content</a>
-  <div class="strip" aria-hidden="true"></div>
-
-  <header class="wrap top">
-    <a class="mark-name" href="./" aria-label="Otumfour, home">
-      <img src="icon.png" width="44" height="44" alt="">
-      <span>Otumfour</span>
-      <small aria-label="zero two four">024</small>
-    </a>
-    <nav aria-label="Main">
-      <a href="#spelling">Spelling</a>
-      <a href="#translate">Translate</a>
-      <a href="#languages">Languages</a>
-      <a href="#privacy">Privacy</a>
-    </nav>
-  </header>
+  <div class="mast">
+    <div class="strip" aria-hidden="true"></div>
+    <header class="bar">
+      <div class="wrap top">
+        <a class="mark-name" href="./" aria-label="Otumfour, home">
+          <img src="icon.png" width="44" height="44" alt="">
+          <span>Otumfour</span>
+          <small aria-label="zero two four">024</small>
+        </a>
+        <nav aria-label="Main">
+          <a href="#spelling">Spelling</a>
+          <a href="#translate">Translate</a>
+          <a href="#languages">Languages</a>
+          <a href="#privacy">Privacy</a>
+        </nav>
+      </div>
+    </header>
+  </div>
 
   <main id="main">
     <div class="wrap hero">
-      <div>
+      <div class="hero-enter">
         <p class="kicker">Akwaaba · Welcome</p>
         <h1>A keyboard that spells Twi <em>the way you say it.</em></h1>
         <p class="lead">Otumfour puts ɛ and ɔ under your thumb, fixes your Twi spelling with one tap, and translates into Asante, Akuapem or Fante when you ask. No ads. No account.</p>
+        <p class="typer" aria-hidden="true">Me pa wo kyɛw</p>
         <div class="cta">
           <a class="btn" href="https://play.google.com/store/apps/details?id=gh.otumfour.o24" aria-label="Otumfour on Google Play, coming soon">
             <b>Google Play</b><span>Coming soon</span>
@@ -47,14 +52,14 @@
           <a class="textlink" href="privacy.html">Read the privacy policy</a>
         </div>
       </div>
-      <figure class="hero-art dark" style="margin:0">
-        <div class="phone"><img src="assets/img/hero-translate.webp" width="520" height="881" alt="Otumfour on a phone. The keyboard shows ɛ and ɔ keys above the letters, a Translate row with Asante, Akuapem and Fante, and a gold spacebar that reads Manhyia."></div>
+      <figure class="hero-art dark hero-enter" style="margin:0">
+        <div class="phone-float"><div class="phone"><img src="assets/img/hero-translate.webp" width="520" height="881" alt="Otumfour on a phone. The keyboard shows ɛ and ɔ keys above the letters, a Translate row with Asante, Akuapem and Fante, and a gold spacebar that reads Manhyia."></div></div>
       </figure>
     </div>
 
     <section id="spelling" class="ruled" aria-labelledby="h-spelling">
       <div class="wrap split a">
-        <div class="copy">
+        <div class="copy pane reveal">
           <div class="sym">
             <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="assets/svg/sprite.svg#sankofa"/></svg>
             <p><b>Sankofa</b>“Go back and fetch it.” Take what is worth keeping from the past.</p>
@@ -64,6 +69,7 @@
           <p>Type the quick way, the way you text a friend. Otumfour offers the properly spelt line. Tap it and the line is fixed. Words you accept are remembered on your phone.</p>
           <p class="note">This helper is on by default for Twi, and you can switch it off in settings. While it is on, the line you are typing, up to 120 characters, is sent to our server to be checked and is not kept. It never runs in password or number fields.</p>
         </div>
+        <div class="stage reveal">
         <div class="pair">
           <figure>
             <div class="phone"><img loading="lazy" decoding="async" src="assets/img/fix-before.webp" width="540" height="675" alt="A line of Twi typed with plain letters, “Me pa wo kyew”. A gold suggestion above the keys offers the fixed line."></div>
@@ -74,11 +80,13 @@
             <figcaption><b>One tap</b>kyɛw, with ɛ.</figcaption>
           </figure>
         </div>
+        </div>
       </div>
     </section>
 
     <section id="translate" class="ruled" aria-labelledby="h-translate">
       <div class="wrap split b">
+        <div class="stage reveal">
         <div class="pair">
           <figure>
             <div class="phone"><img loading="lazy" decoding="async" src="assets/img/translate-pick.webp" width="540" height="675" alt="A prompt above the keys reads “pick a dialect”, with Asante selected and Akuapem and Fante beside it."></div>
@@ -89,7 +97,8 @@
             <figcaption><b>Translated</b>“Mema wo akye. Ɛte sɛn?”</figcaption>
           </figure>
         </div>
-        <div class="copy">
+        </div>
+        <div class="copy pane reveal">
           <div class="sym">
             <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="assets/svg/sprite.svg#nyansapo"/></svg>
             <p><b>Nyansapo</b>The wisdom knot. A wise person ties things together.</p>
@@ -103,7 +112,7 @@
 
     <section id="everyday" class="ruled" aria-labelledby="h-everyday">
       <div class="wrap split c">
-        <div class="copy">
+        <div class="copy pane reveal">
           <p class="kicker">Everyday typing</p>
           <h2 id="h-everyday">The rest of a <em>good keyboard.</em></h2>
           <ul class="rows">
@@ -115,6 +124,7 @@
             <li><b>Made for wide screens</b><span>On a small phone, a tablet or an unfolded Galaxy Z Fold, one full-width keyboard with one spacebar.</span></li>
           </ul>
         </div>
+        <div class="stage reveal">
         <div class="shots">
           <figure class="shot">
             <div class="phone"><img loading="lazy" decoding="async" src="assets/img/swipe.webp" width="440" height="745" alt="A message field with the word Hello typed and three suggestions above the keys."></div>
@@ -125,11 +135,12 @@
             <figcaption><b>Stickers</b>Emoji, stickers and emoticons.</figcaption>
           </figure>
         </div>
+        </div>
       </div>
     </section>
 
     <section id="languages" class="langs" aria-labelledby="h-langs">
-      <div class="wrap">
+      <div class="wrap reveal">
         <p class="kicker">Languages</p>
         <h2 id="h-langs">Twelve languages, <em>one keyboard.</em></h2>
         <ul>
@@ -141,7 +152,7 @@
 
     <section id="privacy" class="priv dark" aria-labelledby="h-priv">
       <div class="wrap split c">
-        <div>
+        <div class="pane deep reveal">
           <div class="sym">
             <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="assets/svg/sprite.svg#dwennimmen"/></svg>
             <p><b>Dwennimmen</b>The ram’s horns. Strength that stays humble.</p>
@@ -150,7 +161,7 @@
           <p style="max-width:32rem;margin-top:1.2rem">A keyboard sees everything you write, so here is what happens to it, in plain words.</p>
           <p><a href="privacy.html">Read the full privacy policy</a></p>
         </div>
-        <ul class="vows">
+        <ul class="vows pane reveal">
           <li>No ads.</li>
           <li>No account.</li>
           <li>We do not sell personal information.
@@ -163,7 +174,7 @@
 
     <section id="get" class="get" aria-labelledby="h-get">
       <div class="wrap split">
-        <div>
+        <div class="reveal">
           <p class="kicker" style="color:var(--gold-lt)">Akwaaba</p>
           <h2 id="h-get">Get Otumfour<span class="sr"> on Google Play</span></h2>
           <p style="max-width:30rem;margin-top:1.1rem">The Google Play page is not public yet. This button starts working the day it opens.</p>
@@ -174,8 +185,8 @@
           </div>
           <p class="contact">Questions, or a request to delete your data:<br><a href="mailto:meditusa2023@gmail.com">meditusa2023@gmail.com</a></p>
         </div>
-        <div>
-          <ul class="marks" aria-label="Four Adinkra marks and their meanings">
+        <div class="reveal">
+          <ul class="marks pane" aria-label="Four Adinkra marks and their meanings">
             <li><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="assets/svg/sprite.svg#sankofa"/></svg><b>Sankofa</b><span>Go back and fetch it.</span></li>
             <li><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="assets/svg/sprite.svg#nyansapo"/></svg><b>Nyansapo</b><span>The wisdom knot.</span></li>
             <li><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><use href="assets/svg/sprite.svg#dwennimmen"/></svg><b>Dwennimmen</b><span>Strength with humility.</span></li>
